@@ -55,6 +55,18 @@ class MainActivity : Activity() {
         })
         cot.addView(hang2, GiaoDien.lp(this, 12))
 
+        // Đặt làm màn hình chính (launcher)
+        val nutHome = GiaoDien.nut(this, "🏠 Đặt Car Dash làm màn hình chính (đổi lại được)", 0xFF2563EB.toInt()) {
+            Toast.makeText(this, "Chọn Car Dash làm Home. Muốn quay lại ICAR: vào đây đổi lại.", Toast.LENGTH_LONG).show()
+            val i = try {
+                Intent(Settings.ACTION_HOME_SETTINGS)
+            } catch (e: Exception) {
+                Intent(Settings.ACTION_SETTINGS)
+            }
+            moAnToan(i)
+        }
+        cot.addView(nutHome, GiaoDien.lp(this, 16))
+
         // Dọn RAM ngay + cho camera lùi nhẹ hơn
         val nutBoost = GiaoDien.nut(this, "⚡ Dọn RAM ngay (cho cam lùi nhanh)", GiaoDien.XANH) {
             Toast.makeText(this, "Đang dọn…", Toast.LENGTH_SHORT).show()

@@ -69,6 +69,11 @@ class DashboardActivity : Activity() {
         handler.removeCallbacks(nhip)
     }
 
+    // Khi làm launcher: nút Back không thoát màn hình chính
+    override fun onBackPressed() {
+        // ở yên màn chính
+    }
+
     private fun ctx() = this
     private fun lpTop(top: Int) = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(ctx(), top) }
     private fun boGoc(mau: Int, r: Int) = GradientDrawable().apply { setColor(mau); cornerRadius = dp(ctx(), r).toFloat() }
