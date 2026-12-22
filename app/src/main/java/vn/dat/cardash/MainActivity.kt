@@ -55,6 +55,19 @@ class MainActivity : Activity() {
         })
         cot.addView(hang2, GiaoDien.lp(this, 12))
 
+        // Dọn RAM ngay + cho camera lùi nhẹ hơn
+        val nutBoost = GiaoDien.nut(this, "⚡ Dọn RAM ngay (cho cam lùi nhanh)", GiaoDien.XANH) {
+            Toast.makeText(this, "Đang dọn…", Toast.LENGTH_SHORT).show()
+            Thread {
+                val them = Boost.don(this)
+                runOnUiThread {
+                    Toast.makeText(this, "Đã dọn · trống thêm ${them}MB · còn ${Boost.ramTrong(this)}MB", Toast.LENGTH_LONG).show()
+                    capNhatTrangThai()
+                }
+            }.start()
+        }
+        cot.addView(nutBoost, GiaoDien.lp(this, 12))
+
         val hd = GiaoDien.the(this)
         hd.addView(GiaoDien.chu(this, "Thêm widget ra màn hình chính", 19f, dam = true))
         hd.addView(GiaoDien.chu(this,
@@ -62,9 +75,20 @@ class MainActivity : Activity() {
                 "• Kéo trang tới mục Car Dash, nhấn giữ widget và thả ra màn hình.\n" +
                 "• Đồng hồ · Thời tiết · Âm lịch: chạm vùng thời tiết để tải lại.\n" +
                 "• Thanh mở nhanh: chạm dấu ⋮ để chọn lại 6 ứng dụng.\n" +
-                "• Điều khiển nhạc: dùng được với Spotify, YouTube, Radio… Cấp quyền ở nút 2 để hiện tên bài.",
+                "• Điều khiển nhạc: dùng được với Spotify, YouTube, Radio… Cấp quyền ở nút 2 để hiện tên bài.\n" +
+                "• Dọn RAM: thêm widget ô vuông ra màn hình, chạm là dọn.",
             16f, GiaoDien.CHU_PHU), GiaoDien.lp(this, 8))
         cot.addView(hd, GiaoDien.lp(this, 18))
+
+        // Thông tin nối ADB qua wifi
+        val adb = GiaoDien.the(this)
+        adb.addView(GiaoDien.chu(this, "Nối máy tính qua wifi (để dọn app rác)", 19f, dam = true))
+        adb.addView(GiaoDien.chu(this,
+            "Máy tính và màn hình cùng mạng wifi (hoặc hotspot điện thoại), rồi trên máy tính gõ:\n" +
+                "adb connect ${Boost.diaChiIp(this)}:5555\n" +
+                "Cần bật 'ADB qua mạng' trong Tùy chọn nhà phát triển; nếu không có, cắm cáp USB một lần.",
+            16f, GiaoDien.CHU_PHU), GiaoDien.lp(this, 8))
+        cot.addView(adb, GiaoDien.lp(this, 14))
 
         val phienBan = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "" }
         cot.addView(GiaoDien.chu(this, "Phiên bản $phienBan", 13f, GiaoDien.CHU_PHU), GiaoDien.lp(this, 18))
@@ -106,6 +130,7 @@ class MainActivity : Activity() {
             "${if (viTri) "✅" else "⚠️"} Vị trí: ${if (viTri) "đã cấp" else "chưa cấp (đang dùng TP.HCM)"}\n" +
             "${if (nhac) "✅" else "⚠️"} Tên bài nhạc: ${if (nhac) "đã cấp" else "chưa cấp (nút nhạc vẫn bấm được)"}\n" +
             "🌤 Thời tiết: $ttChu\n" +
-            "🌙 ${AmLich.chuoiHomNay()}"
+            "🌙 ${AmLich.chuoiHomNay()}\n" +
+            "⚡ RAM trống: ${Boost.ramTrong(this)}MB"
     }
 }

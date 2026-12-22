@@ -9,8 +9,13 @@ App Android cho màn hình ICAR Elliview (UIS7862, Android 10, 1280×720) trên 
 | Đồng hồ · Thời tiết · Âm lịch | Giờ lớn, thứ ngày, âm lịch + năm can chi, thời tiết Open-Meteo theo GPS (mặc định TP.HCM), tự cập nhật 30 phút |
 | Thanh mở nhanh | 6 ứng dụng, chọn lại bằng nút ⋮ (mặc định: Vietmap, Maps, Zalo, Spotify, Camera 360, YouTube) |
 | Điều khiển nhạc | Tên bài, lùi bài, phát/dừng, chuyển bài; dùng với Spotify, YouTube, app nhạc bất kỳ |
+| Dọn RAM | Ô vuông, chạm để tắt tiến trình nền của app không thiết yếu, cho camera lùi và máy nhẹ hơn (không đụng app camera/vô lăng/Bluetooth) |
 
 App chính: cấp quyền, tải thời tiết, hướng dẫn, và **Dọn dẹp** (danh sách ứng dụng, chạm để Gỡ/Tắt, chia sẻ danh sách tên gói).
+
+## Tải thẳng lên màn hình xe (màn có mạng)
+
+Mở Chrome trên màn hình → `github.com/<tài-khoản>/car-dash/releases/latest` → tải `CarDash.apk` → mở ra cài. Không cần USB.
 
 ## Tải và cài
 

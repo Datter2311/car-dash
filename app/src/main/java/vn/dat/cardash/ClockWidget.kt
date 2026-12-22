@@ -99,5 +99,9 @@ class BootReceiver : BroadcastReceiver() {
         HenGio.taiNgay(ctx)
         LaunchBarWidget.capNhatTatCa(ctx)
         MusicWidget.capNhatTatCa(ctx)
+        BoostWidget().onUpdate(
+            ctx, android.appwidget.AppWidgetManager.getInstance(ctx),
+            android.appwidget.AppWidgetManager.getInstance(ctx).getAppWidgetIds(android.content.ComponentName(ctx, BoostWidget::class.java)),
+        )
     }
 }
