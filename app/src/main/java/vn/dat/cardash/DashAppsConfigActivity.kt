@@ -67,7 +67,7 @@ class DashAppsConfigActivity : Activity() {
             }
         }
         list.adapter = adapter
-        goc.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = dp(this, 12) })
+        goc.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = dp(this@DashAppsConfigActivity, 12) })
         setContentView(goc)
         capNhat()
     }
