@@ -46,7 +46,7 @@ class ClockWidget : AppWidgetProvider() {
 
             // Chạm vùng giờ: mở app Car Dash. Chạm vùng thời tiết: tải lại ngay.
             val moApp = PendingIntent.getActivity(
-                ctx, 100, Intent(ctx, MainActivity::class.java),
+                ctx, 100, Intent(ctx, DashboardActivity::class.java),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             v.setOnClickPendingIntent(R.id.vung_gio, moApp)

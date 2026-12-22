@@ -173,7 +173,7 @@ class MusicWidget : AppWidgetProvider() {
 
             // Chạm vào tên bài: mở app đang phát, nếu không có thì mở Car Dash
             val mo = (if (NhacState.goi.isNotBlank()) UngDung.moIntent(ctx, NhacState.goi) else null)
-                ?: Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                ?: Intent(ctx, DashboardActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             v.setOnClickPendingIntent(
                 R.id.nhac_chu,
                 PendingIntent.getActivity(ctx, 304, mo, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),

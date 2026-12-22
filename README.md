@@ -2,7 +2,11 @@
 
 App Android cho màn hình ICAR Elliview (UIS7862, Android 10, 1280×720) trên xe.
 
-## Có gì
+## Màn hình chính (toàn màn hình)
+
+Chạm icon Car Dash mở ra màn tối ưu cho xe: thanh mỏng giờ/thời tiết/âm lịch + nút dọn RAM; hai ô lớn **Bản đồ** và **YouTube**; nút **chia đôi màn hình**; hàng dưới một dòng: đang phát + app hay dùng. Không thay launcher ICAR. Nút bánh răng mở phần Cài đặt.
+
+## Widget (đặt lên màn ICAR)
 
 | Widget | Nội dung |
 |---|---|
