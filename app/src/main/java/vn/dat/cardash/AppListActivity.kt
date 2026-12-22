@@ -85,7 +85,7 @@ class AppListActivity : Activity() {
                 return row
             }
         }
-        goc.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = dp(this, 10) })
+        goc.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = dp(this@AppListActivity, 10) })
         setContentView(goc)
     }
 }
