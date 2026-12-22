@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/goc"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="18dp">
+
+    <LinearLayout
+        android:id="@+id/vung_gio"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1.3"
+        android:orientation="vertical">
+
+        <TextClock
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour="HH:mm"
+            android:format24Hour="HH:mm"
+            android:includeFontPadding="false"
+            android:textColor="#FFF8FAFC"
+            android:textSize="64sp"
+            android:fontFamily="sans-serif-light" />
+
+        <TextClock
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:format12Hour="EEEE, dd/MM/yyyy"
+            android:format24Hour="EEEE, dd/MM/yyyy"
+            android:textColor="#FFCBD5E1"
+            android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/am_lich"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="#FFFBBF24"
+            android:textSize="17sp"
+            android:text="Âm lịch" />
+    </LinearLayout>
+
+    <ImageView
+        android:layout_width="1dp"
+        android:layout_height="110dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="16dp"
+        android:src="@drawable/vach" />
+
+    <LinearLayout
+        android:id="@+id/vung_thoi_tiet"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tt_bieu_tuong"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="40sp"
+                android:text="⛅" />
+
+            <TextView
+                android:id="@+id/tt_nhiet_do"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:fontFamily="sans-serif-light"
+                android:textColor="#FFF8FAFC"
+                android:textSize="44sp"
+                android:text="--°" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tt_mo_ta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#FFE2E8F0"
+            android:textSize="17sp"
+            android:text="Đang tải thời tiết" />
+
+        <TextView
+            android:id="@+id/tt_chi_tiet"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="#FF94A3B8"
+            android:textSize="14sp"
+            android:text="" />
+    </LinearLayout>
+</LinearLayout>

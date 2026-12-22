@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.CarDash" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/nen</item>
+        <item name="android:colorAccent">@color/xanh_la</item>
+        <item name="android:statusBarColor">@color/nen</item>
+    </style>
+</resources>
