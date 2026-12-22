@@ -102,6 +102,33 @@ class MainActivity : Activity() {
             16f, GiaoDien.CHU_PHU), GiaoDien.lp(this, 8))
         cot.addView(adb, GiaoDien.lp(this, 14))
 
+        // Tùy chỉnh màn hình chính
+        val tc = GiaoDien.the(this)
+        tc.addView(GiaoDien.chu(this, "Tùy chỉnh màn hình chính", 19f, dam = true))
+        val h3 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        lateinit var nutStatus: android.widget.Button
+        lateinit var nutRam: android.widget.Button
+        fun nhanStatus() = "Ẩn thanh trạng thái: " + if (DashPrefs.anThanhTrangThai(this)) "BẬT" else "TẮT"
+        fun nhanRam() = "Tự dọn RAM khi về màn chính: " + if (DashPrefs.tuDonRam(this)) "BẬT" else "TẮT"
+        nutStatus = GiaoDien.nut(this, nhanStatus(), 0xFF334155.toInt()) {
+            DashPrefs.datAnThanhTrangThai(this, !DashPrefs.anThanhTrangThai(this)); nutStatus.text = nhanStatus()
+        }
+        nutRam = GiaoDien.nut(this, nhanRam(), 0xFF334155.toInt()) {
+            DashPrefs.datTuDonRam(this, !DashPrefs.tuDonRam(this)); nutRam.text = nhanRam()
+        }
+        h3.addView(nutStatus, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = dp(this@MainActivity, 12) })
+        h3.addView(nutRam, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        tc.addView(h3, GiaoDien.lp(this, 10))
+        val h4 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        h4.addView(GiaoDien.nut(this, "Chọn 4 app ở thanh dưới", GiaoDien.XANH_TROI) {
+            startActivity(Intent(this, DashAppsConfigActivity::class.java))
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = dp(this@MainActivity, 12) })
+        h4.addView(GiaoDien.nut(this, "Mở ngăn ứng dụng", 0xFF334155.toInt()) {
+            startActivity(Intent(this, AppDrawerActivity::class.java))
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        tc.addView(h4, GiaoDien.lp(this, 10))
+        cot.addView(tc, GiaoDien.lp(this, 18))
+
         val phienBan = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "" }
         cot.addView(GiaoDien.chu(this, "Phiên bản $phienBan", 13f, GiaoDien.CHU_PHU), GiaoDien.lp(this, 18))
 

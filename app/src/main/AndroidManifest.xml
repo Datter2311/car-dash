@@ -30,6 +30,8 @@
         <activity android:name=".MainActivity" android:exported="false" />
 
         <activity android:name=".AppListActivity" android:exported="false" />
+        <activity android:name=".AppDrawerActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".DashAppsConfigActivity" android:exported="false" />
 
         <activity android:name=".LaunchBarConfigActivity" android:exported="true">
             <intent-filter>

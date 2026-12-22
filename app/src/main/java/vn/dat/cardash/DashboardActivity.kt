@@ -62,6 +62,19 @@ class DashboardActivity : Activity() {
         capNhatThoiTiet()
         dungApp()
         handler.post(nhip)
+        if (DashPrefs.tuDonRam(this)) Thread { Boost.don(this) }.start()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && DashPrefs.anThanhTrangThai(this)) {
+            window.decorView.systemUiVisibility = (
+                View.SYSTEM_UI_FLAG_FULLSCREEN
+                    or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                )
+        }
     }
 
     override fun onPause() {
@@ -115,10 +128,15 @@ class DashboardActivity : Activity() {
         }
         row.addView(ramNut)
         row.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_apps)
+            setPadding(dp(ctx(), 9), dp(ctx(), 9), dp(ctx(), 9), dp(ctx(), 9))
+            setOnClickListener { startActivity(Intent(ctx(), AppDrawerActivity::class.java)) }
+        }, LinearLayout.LayoutParams(dp(this, 44), dp(this, 44)).apply { leftMargin = dp(ctx(), 10) })
+        row.addView(ImageView(this).apply {
             setImageResource(R.drawable.ic_gear)
             setPadding(dp(ctx(), 8), dp(ctx(), 8), dp(ctx(), 8), dp(ctx(), 8))
             setOnClickListener { startActivity(Intent(ctx(), MainActivity::class.java)) }
-        }, LinearLayout.LayoutParams(dp(this, 44), dp(this, 44)).apply { leftMargin = dp(ctx(), 8) })
+        }, LinearLayout.LayoutParams(dp(this, 44), dp(this, 44)).apply { leftMargin = dp(ctx(), 4) })
         return row
     }
 
@@ -207,9 +225,7 @@ class DashboardActivity : Activity() {
 
     private fun dungApp() {
         hangApp.removeAllViews()
-        val ds = UngDung.macDinh(this).filter {
-            val t = it.lowercase(); !t.contains("maps") && !t.contains("youtube") && !t.contains("vietmap")
-        }.ifEmpty { UngDung.macDinh(this) }.take(4)
+        val ds = DashPrefs.appDuoi(this)
         for (goi in ds) {
             val o = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
@@ -222,7 +238,7 @@ class DashboardActivity : Activity() {
         }
         hangApp.addView(ImageView(this).apply {
             setImageResource(R.drawable.ic_more)
-            setOnClickListener { startActivity(Intent(ctx(), MainActivity::class.java)) }
+            setOnClickListener { startActivity(Intent(ctx(), DashAppsConfigActivity::class.java)) }
         }, LinearLayout.LayoutParams(dp(this, 24), dp(this, 36)))
     }
 
