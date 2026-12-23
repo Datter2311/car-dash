@@ -95,12 +95,13 @@ private fun ManHinhChinh() {
     var toi by remember { mutableStateOf(Prefs.toi(ctx)) }
     var tyLe6040 by remember { mutableStateOf(Prefs.tyLe6040(ctx)) }
     var daoBen by remember { mutableStateOf(Prefs.daoBen(ctx)) }
+    var nhung by remember { mutableStateOf(Prefs.nhungYouTube(ctx)) }
 
     val chu = LocalLifecycleOwner.current
     DisposableEffect(chu) {
         val obs = LifecycleEventObserver { _, e ->
             if (e == Lifecycle.Event.ON_RESUME) {
-                toi = Prefs.toi(ctx); tyLe6040 = Prefs.tyLe6040(ctx); daoBen = Prefs.daoBen(ctx)
+                toi = Prefs.toi(ctx); tyLe6040 = Prefs.tyLe6040(ctx); daoBen = Prefs.daoBen(ctx); nhung = Prefs.nhungYouTube(ctx)
             }
         }
         chu.lifecycle.addObserver(obs)
@@ -115,7 +116,7 @@ private fun ManHinhChinh() {
                 Dock()
                 Column(Modifier.fillMaxHeight().weight(1f)) {
                     ThanhTrangThai()
-                    Workspace(tyLe6040, daoBen,
+                    Workspace(tyLe6040, daoBen, nhung,
                         doiTyLe = { tyLe6040 = !tyLe6040; Prefs.datTyLe6040(ctx, tyLe6040) },
                         doiBen = { daoBen = !daoBen; Prefs.datDaoBen(ctx, daoBen) })
                 }
@@ -140,20 +141,20 @@ private fun Dock() {
         Text(gio, color = p.chu, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         Text("GPS", color = p.chuMo, fontSize = 11.sp)
         Spacer(Modifier.height(2.dp))
-        NutDock("Bản đồ", painterResource(R.drawable.ic_map), p.xanh) { CarApps.goiBanDo(ctx)?.let { CarApps.mo(ctx, it) } ?: thieu(ctx, "bản đồ") }
-        NutDock("YouTube", painterResource(R.drawable.ic_youtube), p.doo) { CarApps.goiYouTube(ctx)?.let { CarApps.mo(ctx, it) } ?: thieu(ctx, "YouTube") }
-        NutDock("Ứng dụng", painterResource(R.drawable.ic_apps), p.the2) { ctx.startActivity(Intent(ctx, AppDrawerActivity::class.java)) }
+        NutDock("Bản đồ", painterResource(R.drawable.ic_map), p.xanh, Color.White) { CarApps.goiBanDo(ctx)?.let { CarApps.mo(ctx, it) } ?: thieu(ctx, "bản đồ") }
+        NutDock("YouTube", painterResource(R.drawable.ic_youtube), p.doo, Color.White) { CarApps.goiYouTube(ctx)?.let { CarApps.mo(ctx, it) } ?: thieu(ctx, "YouTube") }
+        NutDock("Ứng dụng", painterResource(R.drawable.ic_apps), p.the2, p.chu) { ctx.startActivity(Intent(ctx, AppDrawerActivity::class.java)) }
         Spacer(Modifier.weight(1f))
-        NutDock("Cài đặt", painterResource(R.drawable.ic_gear), p.the2) { ctx.startActivity(Intent(ctx, SettingsActivity::class.java)) }
+        NutDock("Cài đặt", painterResource(R.drawable.ic_gear), p.the2, p.chu) { ctx.startActivity(Intent(ctx, SettingsActivity::class.java)) }
     }
 }
 
 @Composable
-private fun NutDock(nhan: String, icon: Painter, mau: Color, onClick: () -> Unit) {
+private fun NutDock(nhan: String, icon: Painter, mau: Color, iconMau: Color, onClick: () -> Unit) {
     val p = LocalPalette.current
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(mau).clickable { onClick() }, contentAlignment = Alignment.Center) {
-            Icon(icon, nhan, tint = Color.White, modifier = Modifier.size(26.dp))
+            Icon(icon, nhan, tint = iconMau, modifier = Modifier.size(26.dp))
         }
         Spacer(Modifier.height(3.dp))
         Text(nhan, color = p.chuMo, fontSize = 11.sp, textAlign = TextAlign.Center)
@@ -197,11 +198,11 @@ private fun NutNhac(s: String, p: Palette, nhan: Boolean = false, onClick: () ->
         Modifier.padding(start = 8.dp).size(if (nhan) 40.dp else 36.dp).clip(RoundedCornerShape(50))
             .background(if (nhan) p.xanh else p.the2).clickable { onClick() },
         contentAlignment = Alignment.Center,
-    ) { Text(s, color = Color.White, fontSize = 15.sp) }
+    ) { Text(s, color = if (nhan) Color.White else p.chu, fontSize = 15.sp) }
 }
 
 @Composable
-private fun Workspace(tyLe6040: Boolean, daoBen: Boolean, doiTyLe: () -> Unit, doiBen: () -> Unit) {
+private fun Workspace(tyLe6040: Boolean, daoBen: Boolean, nhung: Boolean, doiTyLe: () -> Unit, doiBen: () -> Unit) {
     val ctx = LocalContext.current
     val p = LocalPalette.current
     val wBanDo = if (tyLe6040) 0.6f else 0.5f
@@ -209,7 +210,7 @@ private fun Workspace(tyLe6040: Boolean, daoBen: Boolean, doiTyLe: () -> Unit, d
 
     Box(Modifier.fillMaxSize().padding(10.dp)) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (daoBen) { KhungYouTube(wYt); KhungBanDo(wBanDo) } else { KhungBanDo(wBanDo); KhungYouTube(wYt) }
+            if (daoBen) { KhungYouTube(wYt, nhung); KhungBanDo(wBanDo) } else { KhungBanDo(wBanDo); KhungYouTube(wYt, nhung) }
         }
         Row(Modifier.align(Alignment.TopEnd).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             NutNho(if (tyLe6040) "60/40" else "50/50", doiTyLe)
@@ -265,9 +266,8 @@ private fun RowScope.KhungBanDo(w: Float) {
 }
 
 @Composable
-private fun RowScope.KhungYouTube(w: Float) {
+private fun RowScope.KhungYouTube(w: Float, nhung: Boolean) {
     val ctx = LocalContext.current
-    val nhung = remember { Prefs.nhungYouTube(ctx) }
     var chiTieng by remember { mutableStateOf(false) }
 
     Box(
@@ -277,6 +277,8 @@ private fun RowScope.KhungYouTube(w: Float) {
         if (nhung) {
             AndroidView(factory = { c ->
                 WebView(c).apply {
+                    webViewClient = android.webkit.WebViewClient()
+                    webChromeClient = android.webkit.WebChromeClient()
                     settings.javaScriptEnabled = true
                     settings.mediaPlaybackRequiresUserGesture = false
                     settings.domStorageEnabled = true

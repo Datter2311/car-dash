@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,9 +33,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import vn.dat.cardash.ui.CarTheme
 import vn.dat.cardash.ui.LocalPalette
 
@@ -58,6 +62,17 @@ private fun ManHinh() {
         var cheDo by remember { mutableStateOf(Prefs.cheDo(ctx)) }
         var tuDon by remember { mutableStateOf(Prefs.tuDonRam(ctx)) }
         var nhungYt by remember { mutableStateOf(Prefs.nhungYouTube(ctx)) }
+        var splitBat by remember { mutableStateOf(SplitService.daBat(ctx)) }
+        var nhacQuyen by remember { mutableStateOf(NhacState.coQuyen(ctx)) }
+        val chu = LocalLifecycleOwner.current
+        DisposableEffect(chu) {
+            val obs = LifecycleEventObserver { _, e ->
+                if (e == Lifecycle.Event.ON_RESUME) {
+                    toi = Prefs.toi(ctx); splitBat = SplitService.daBat(ctx); nhacQuyen = NhacState.coQuyen(ctx)
+                }
+            }
+            chu.lifecycle.addObserver(obs); onDispose { chu.lifecycle.removeObserver(obs) }
+        }
 
         Column(Modifier.fillMaxSize().background(p.nen).verticalScroll(rememberScrollState()).padding(24.dp)) {
             Text("AutoDrive — Cài đặt", color = p.chu, fontSize = 26.sp, fontWeight = FontWeight.Bold)
@@ -85,7 +100,7 @@ private fun ManHinh() {
             Spacer(Modifier.height(16.dp))
 
             Nhan("Chia đôi màn hình thật")
-            NutLon(if (SplitService.daBat(ctx)) "Tự chia đôi (trợ năng): ĐÃ BẬT" else "Bật 'Tự chia đôi' (trợ năng) — khuyên bật", p.xanh, Color.White) {
+            NutLon(if (splitBat) "Tự chia đôi (trợ năng): ĐÃ BẬT" else "Bật 'Tự chia đôi' (trợ năng) — khuyên bật", p.xanh, Color.White) {
                 SplitService.moCaiDat(ctx)
                 Toast.makeText(ctx, "Tìm 'AutoDrive' trong Trợ năng và bật lên", Toast.LENGTH_LONG).show()
             }
@@ -110,7 +125,7 @@ private fun ManHinh() {
                 xinViTri.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
             }
             Spacer(Modifier.height(10.dp))
-            NutLon(if (NhacState.coQuyen(ctx)) "Hiện tên bài nhạc: ĐÃ CẤP" else "Cấp quyền hiện tên bài nhạc", p.the2, p.chu) {
+            NutLon(if (nhacQuyen) "Hiện tên bài nhạc: ĐÃ CẤP" else "Cấp quyền hiện tên bài nhạc", p.the2, p.chu) {
                 try { ctx.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) }
                 catch (e: Exception) { Toast.makeText(ctx, "Màn này ẩn mục đó, cần cấp bằng ADB", Toast.LENGTH_LONG).show() }
             }
