@@ -8,6 +8,7 @@ import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import android.util.LruCache
 
 /** Tiện ích về ứng dụng trên máy + mở app, chia đôi màn hình, dọn RAM. */
 object CarApps {
@@ -30,7 +31,17 @@ object CarApps {
         goi
     }
 
-    fun iconBitmap(ctx: Context, goi: String, px: Int = 128): ImageBitmap? = try {
+    private val cacheIcon = LruCache<String, ImageBitmap>(256)
+
+    fun iconBitmap(ctx: Context, goi: String, px: Int = 128): ImageBitmap? {
+        val key = "$goi@$px"
+        cacheIcon.get(key)?.let { return it }
+        val img = taoIcon(ctx, goi, px) ?: return null
+        cacheIcon.put(key, img)
+        return img
+    }
+
+    private fun taoIcon(ctx: Context, goi: String, px: Int): ImageBitmap? = try {
         val d = ctx.packageManager.getApplicationIcon(goi)
         val bmp = if (d is BitmapDrawable && d.bitmap != null) {
             Bitmap.createScaledBitmap(d.bitmap, px, px, true)
@@ -69,10 +80,16 @@ object CarApps {
         val ri = intentMo(ctx, r) ?: return false
         return try {
             ctx.startActivity(li)
-            ri.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                try { ctx.startActivity(ri) } catch (_: Exception) {}
-            }, 700)
+            val h = android.os.Handler(android.os.Looper.getMainLooper())
+            if (SplitService.daBat(ctx)) {
+                // Cách đáng tin trên Android 10: trợ năng tự bật chia đôi, rồi mở app phải vào nửa kia
+                h.postDelayed({ SplitService.chiaDoi() }, 700)
+                ri.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+                h.postDelayed({ try { ctx.startActivity(ri) } catch (_: Exception) {} }, 1500)
+            } else {
+                ri.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+                h.postDelayed({ try { ctx.startActivity(ri) } catch (_: Exception) {} }, 700)
+            }
             true
         } catch (e: Exception) {
             false

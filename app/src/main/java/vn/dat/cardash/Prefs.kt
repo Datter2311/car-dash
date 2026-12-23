@@ -31,4 +31,8 @@ object Prefs {
     // Tự dọn RAM
     fun tuDonRam(c: Context): Boolean = sp(c).getBoolean("tu_don_ram", true)
     fun datTuDonRam(c: Context, v: Boolean) = sp(c).edit().putBoolean("tu_don_ram", v).apply()
+
+    // Nhúng YouTube (WebView) ngay trong khung phải thay vì mở app
+    fun nhungYouTube(c: Context): Boolean = sp(c).getBoolean("nhung_yt", false)
+    fun datNhungYouTube(c: Context, v: Boolean) = sp(c).edit().putBoolean("nhung_yt", v).apply()
 }

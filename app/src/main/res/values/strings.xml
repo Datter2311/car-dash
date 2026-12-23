@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">AutoDrive</string>
+    <string name="split_desc">Cho phép AutoDrive tự chia đôi màn hình (Bản đồ + YouTube) khi bạn bấm nút Chia đôi.</string>
 </resources>
