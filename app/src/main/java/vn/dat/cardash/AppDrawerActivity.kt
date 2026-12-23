@@ -1,68 +1,92 @@
 package vn.dat.cardash
 
-import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
-import android.view.Gravity
-import android.view.View
-import android.view.ViewGroup
-import android.widget.BaseAdapter
-import android.widget.GridView
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
-import vn.dat.cardash.GiaoDien.dp
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.ExperimentalFoundationApi
+import vn.dat.cardash.ui.CarTheme
+import vn.dat.cardash.ui.LocalPalette
 
-/** Ngăn ứng dụng: lưới mọi app mở được. Chạm để mở, giữ để xem thông tin app (gỡ/tắt). */
-class AppDrawerActivity : Activity() {
+/** Ngăn ứng dụng: lưới mọi app. Chạm mở, giữ để xem thông tin (gỡ/tắt). */
+class AppDrawerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val ds = UngDung.coTheMo(this)
-        val goc = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(GiaoDien.NEN)
-            setPadding(dp(this@AppDrawerActivity, 20), dp(this@AppDrawerActivity, 16), dp(this@AppDrawerActivity, 20), dp(this@AppDrawerActivity, 12))
-        }
-        goc.addView(GiaoDien.chu(this, "Tất cả ứng dụng (${ds.size}) · chạm để mở, giữ để gỡ/tắt", 18f, dam = true))
+        setContent { ManHinh() }
+    }
+}
 
-        val grid = GridView(this).apply {
-            numColumns = 6
-            verticalSpacing = dp(this@AppDrawerActivity, 14)
-            horizontalSpacing = dp(this@AppDrawerActivity, 8)
-            setPadding(0, dp(this@AppDrawerActivity, 12), 0, 0)
-            clipToPadding = false
-            setOnItemClickListener { _, _, pos, _ ->
-                UngDung.moIntent(this@AppDrawerActivity, ds[pos].goi)?.let { startActivity(it) }
-            }
-            setOnItemLongClickListener { _, _, pos, _ ->
-                try {
-                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ds[pos].goi)))
-                } catch (_: Exception) {}
-                true
-            }
-        }
-        grid.adapter = object : BaseAdapter() {
-            override fun getCount() = ds.size
-            override fun getItem(p: Int) = ds[p]
-            override fun getItemId(p: Int) = p.toLong()
-            override fun getView(p: Int, cv: View?, parent: ViewGroup?): View {
-                val ctx = this@AppDrawerActivity
-                val cell = (cv as? LinearLayout) ?: LinearLayout(ctx).apply {
-                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                    setPadding(0, dp(ctx, 8), 0, dp(ctx, 8))
-                    addView(ImageView(ctx), LinearLayout.LayoutParams(dp(ctx, 64), dp(ctx, 64)))
-                    addView(GiaoDien.chu(ctx, "", 13f, GiaoDien.CHU).apply {
-                        gravity = Gravity.CENTER; maxLines = 2
-                    }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(ctx, 6) })
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
+@Composable
+private fun ManHinh() {
+    val ctx = LocalContext.current
+    val ds = remember { CarApps.danhSach(ctx) }
+    CarTheme(Prefs.toi(ctx)) {
+        val p = LocalPalette.current
+        Column(Modifier.fillMaxSize().background(p.nen).padding(20.dp)) {
+            Text("Tất cả ứng dụng (${ds.size}) · chạm để mở, giữ để gỡ/tắt",
+                color = p.chu, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(6),
+                modifier = Modifier.fillMaxSize().padding(top = 12.dp),
+            ) {
+                items(ds, key = { it.goi }) { app ->
+                    Column(
+                        Modifier.fillMaxWidth().padding(8.dp).combinedClickable(
+                            onClick = { CarApps.mo(ctx, app.goi) },
+                            onLongClick = {
+                                try {
+                                    ctx.startActivity(
+                                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + app.goi))
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                    )
+                                } catch (_: Exception) {}
+                            },
+                        ),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        val icon = CarApps.iconBitmap(ctx, app.goi, 144)
+                        if (icon != null) {
+                            Image(icon, app.ten, modifier = Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)))
+                        } else {
+                            androidx.compose.foundation.layout.Box(
+                                Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)).background(p.the2),
+                            )
+                        }
+                        Text(app.ten, color = p.chu, fontSize = 13.sp, maxLines = 2,
+                            overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(top = 6.dp))
+                    }
                 }
-                (cell.getChildAt(0) as ImageView).setImageBitmap(UngDung.icon(ctx, ds[p].goi, 128))
-                (cell.getChildAt(1) as TextView).text = ds[p].ten
-                return cell
             }
         }
-        goc.addView(grid, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        setContentView(goc)
     }
 }
