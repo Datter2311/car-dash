@@ -12,13 +12,11 @@ android {
     defaultConfig {
         applicationId = "vn.dat.cardash"
         minSdk = 24
-        // Màn hình xe chạy Android 10 (API 29)
-        targetSdk = 29
+        targetSdk = 29            // màn hình xe chạy Android 10
         versionCode = soBan
-        versionName = "1.0.$soBan"
+        versionName = "2.0.$soBan"
     }
 
-    // Khóa ký cố định: cài bản mới đè lên bản cũ không cần gỡ
     signingConfigs {
         create("coDinh") {
             storeFile = file("cardash.keystore")
@@ -34,13 +32,21 @@ android {
         }
         getByName("debug") { signingConfig = signingConfigs.getByName("coDinh") }
     }
+    buildFeatures { compose = true }
+    composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    lint {
-        abortOnError = false
-        checkReleaseBuilds = false
-    }
+    lint { abortOnError = false; checkReleaseBuilds = false }
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.activity:activity-compose:1.9.0")
+    implementation(platform("androidx.compose:compose-bom:2024.06.00"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
 }

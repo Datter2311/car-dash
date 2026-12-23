@@ -1,7 +1,4 @@
 <resources>
-    <string name="app_name">Car Dash</string>
-    <string name="w_clock">Đồng hồ · Thời tiết · Âm lịch</string>
-    <string name="w_launch">Thanh mở nhanh</string>
-    <string name="w_music">Điều khiển nhạc</string>
-    <string name="w_boost">Dọn RAM</string>
+    <string name="app_name">AutoDrive</string>
+    <string name="split_desc">Cho phép AutoDrive tự chia đôi màn hình (Bản đồ + YouTube) khi bạn bấm nút Chia đôi.</string>
 </resources>

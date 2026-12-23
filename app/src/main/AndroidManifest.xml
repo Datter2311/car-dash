@@ -2,19 +2,21 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 
     <application
         android:allowBackup="true"
         android:icon="@drawable/ic_app"
         android:label="@string/app_name"
+        android:hardwareAccelerated="true"
         android:theme="@style/Theme.CarDash">
 
-        <activity android:name=".DashboardActivity" android:exported="true"
+        <activity
+            android:name=".LauncherActivity"
+            android:exported="true"
             android:launchMode="singleTask"
             android:stateNotNeeded="true"
             android:screenOrientation="landscape"
@@ -27,56 +29,15 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".MainActivity" android:exported="false" />
-
-        <activity android:name=".AppListActivity" android:exported="false" />
-        <activity android:name=".AppDrawerActivity" android:exported="false" android:screenOrientation="landscape" />
-        <activity android:name=".DashAppsConfigActivity" android:exported="false" />
-
-        <activity android:name=".LaunchBarConfigActivity" android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
-            </intent-filter>
-        </activity>
-
-        <receiver android:name=".ClockWidget" android:exported="true" android:label="@string/w_clock">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_clock_info" />
-        </receiver>
-
-        <receiver android:name=".LaunchBarWidget" android:exported="true" android:label="@string/w_launch">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_launch_info" />
-        </receiver>
-
-        <receiver android:name=".MusicWidget" android:exported="true" android:label="@string/w_music">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_music_info" />
-        </receiver>
-
-        <receiver android:name=".BoostWidget" android:exported="true" android:label="@string/w_boost">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_boost_info" />
-        </receiver>
-
-        <receiver android:name=".BoostActionReceiver" android:exported="false" />
-        <receiver android:name=".TickReceiver" android:exported="false" />
-        <receiver android:name=".MusicActionReceiver" android:exported="false" />
-
-        <receiver android:name=".BootReceiver" android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-        </receiver>
+        <activity android:name=".AppDrawerActivity" android:exported="false"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+        <activity android:name=".CleanupActivity" android:exported="false"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+        <activity android:name=".SettingsActivity" android:exported="false"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
 
         <service
             android:name=".MediaListenerService"
@@ -87,5 +48,27 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+
+        <service
+            android:name=".SplitService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/split_service" />
+        </service>
+
+        <receiver android:name=".MusicActionReceiver" android:exported="false" />
+        <receiver android:name=".CleanReceiver" android:exported="false" />
+        <receiver android:name=".BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
