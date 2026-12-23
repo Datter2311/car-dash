@@ -112,7 +112,7 @@ private fun Dock(onApps: () -> Unit, onCaiDat: () -> Unit) {
         Text("GPS", color = p.chuMo, fontSize = 11.sp)
         Spacer(Modifier.height(4.dp))
         NutDock("Bản đồ", p.xanh) { CarApps.goiBanDo(ctx)?.let { CarApps.mo(ctx, it) } ?: thieu(ctx, "bản đồ") }
-        NutDock("YouTube", p.do) { CarApps.goiYouTube(ctx)?.let { CarApps.mo(ctx, it) } ?: thieu(ctx, "YouTube") }
+        NutDock("YouTube", p.doo) { CarApps.goiYouTube(ctx)?.let { CarApps.mo(ctx, it) } ?: thieu(ctx, "YouTube") }
         NutDock("Ứng dụng", p.the2, onClick = onApps)
         Spacer(Modifier.weight(1f))
         NutDock("Cài đặt", p.the2, onClick = onCaiDat)
@@ -141,7 +141,7 @@ private fun Workspace(tyLe6040: Boolean, daoBen: Boolean, doiTyLe: () -> Unit, d
     Box(Modifier.fillMaxSize().padding(10.dp)) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (daoBen) {
-                Khung(wYt, "YouTube", "Giải trí · video, nhạc", p.do, Color(0xFF9B0F0F), CarApps.goiYouTube(ctx)) {
+                Khung(wYt, "YouTube", "Giải trí · video, nhạc", p.doo, Color(0xFF9B0F0F), CarApps.goiYouTube(ctx)) {
                     CarApps.goiYouTube(ctx)?.let { CarApps.mo(ctx, it) } ?: thieu(ctx, "YouTube")
                 }
                 Khung(wBanDo, "Bản đồ", "Dẫn đường · Vietmap / Maps", p.xanh, Color(0xFF13329C), CarApps.goiBanDo(ctx)) {
@@ -151,7 +151,7 @@ private fun Workspace(tyLe6040: Boolean, daoBen: Boolean, doiTyLe: () -> Unit, d
                 Khung(wBanDo, "Bản đồ", "Dẫn đường · Vietmap / Maps", p.xanh, Color(0xFF13329C), CarApps.goiBanDo(ctx)) {
                     CarApps.goiBanDo(ctx)?.let { CarApps.mo(ctx, it) } ?: thieu(ctx, "bản đồ")
                 }
-                Khung(wYt, "YouTube", "Giải trí · video, nhạc", p.do, Color(0xFF9B0F0F), CarApps.goiYouTube(ctx)) {
+                Khung(wYt, "YouTube", "Giải trí · video, nhạc", p.doo, Color(0xFF9B0F0F), CarApps.goiYouTube(ctx)) {
                     CarApps.goiYouTube(ctx)?.let { CarApps.mo(ctx, it) } ?: thieu(ctx, "YouTube")
                 }
             }
