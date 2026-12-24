@@ -20,19 +20,39 @@ object Prefs {
         }
     }
 
-    // Tỷ lệ chia: true = 60/40, false = 50/50
-    fun tyLe6040(c: Context): Boolean = sp(c).getBoolean("ty_le_6040", true)
-    fun datTyLe6040(c: Context, v: Boolean) = sp(c).edit().putBoolean("ty_le_6040", v).apply()
-
-    // Đảo bên (YouTube trái, Bản đồ phải)
-    fun daoBen(c: Context): Boolean = sp(c).getBoolean("dao_ben", false)
-    fun datDaoBen(c: Context, v: Boolean) = sp(c).edit().putBoolean("dao_ben", v).apply()
-
     // Tự dọn RAM
     fun tuDonRam(c: Context): Boolean = sp(c).getBoolean("tu_don_ram", true)
     fun datTuDonRam(c: Context, v: Boolean) = sp(c).edit().putBoolean("tu_don_ram", v).apply()
 
-    // Nhúng YouTube (WebView) ngay trong khung phải thay vì mở app
-    fun nhungYouTube(c: Context): Boolean = sp(c).getBoolean("nhung_yt", false)
-    fun datNhungYouTube(c: Context, v: Boolean) = sp(c).edit().putBoolean("nhung_yt", v).apply()
+    // Nhà 3D trên bản đồ (tắt cho nhẹ máy)
+    fun nha3D(c: Context): Boolean = sp(c).getBoolean("nha_3d", true)
+    fun datNha3D(c: Context, v: Boolean) = sp(c).edit().putBoolean("nha_3d", v).apply()
+
+    // Nút Dẫn đường: false = mở toàn màn hình, true = chia đôi với YouTube
+    fun danDuongChiaDoi(c: Context): Boolean = sp(c).getBoolean("dan_duong_chia_doi", false)
+    fun datDanDuongChiaDoi(c: Context, v: Boolean) = sp(c).edit().putBoolean("dan_duong_chia_doi", v).apply()
+
+    // App dẫn đường đã chọn; null = tự tìm (Vietmap trước, rồi Google Maps)
+    fun appDanDuong(c: Context): String? = sp(c).getString("app_dan_duong", null)
+    fun datAppDanDuong(c: Context, goi: String) = sp(c).edit().putString("app_dan_duong", goi).apply()
+
+    // 4 ô app ở cột trái. null = chưa chọn (dùng mặc định), "" = để trống
+    fun oApp(c: Context, i: Int): String? = sp(c).getString("o_app_$i", null)
+    fun datOApp(c: Context, i: Int, goi: String) = sp(c).edit().putString("o_app_$i", goi).apply()
+
+    // Nơi lưu sẵn: "nha" | "cong_ty"
+    fun noi(c: Context, ma: String): Pair<Double, Double>? {
+        val s = sp(c).getString("noi_$ma", null)?.split(",") ?: return null
+        val a = s.getOrNull(0)?.toDoubleOrNull() ?: return null
+        val b = s.getOrNull(1)?.toDoubleOrNull() ?: return null
+        return a to b
+    }
+    fun datNoi(c: Context, ma: String, lat: Double, lon: Double) = sp(c).edit().putString("noi_$ma", "$lat,$lon").apply()
+
+    // Video YouTube xem gần nhất: địa chỉ + tên
+    fun videoCu(c: Context): Pair<String, String>? {
+        val u = sp(c).getString("video_url", null) ?: return null
+        return u to (sp(c).getString("video_ten", "") ?: "")
+    }
+    fun datVideoCu(c: Context, url: String, ten: String) = sp(c).edit().putString("video_url", url).putString("video_ten", ten).apply()
 }

@@ -6,13 +6,13 @@ import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 
-/** Tự dọn RAM định kỳ 30 phút + ngay sau khi khởi động. */
+/** Kiểm tra RAM mỗi 30 phút và sau khi khởi động, chỉ dọn khi gần hết. */
 class CleanReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         if (!Prefs.tuDonRam(ctx)) return
         val done = goAsync()
         val app = ctx.applicationContext
-        Thread { try { CarApps.donRam(app) } finally { done.finish() } }.start()
+        Thread { try { CarApps.donRamNeuCan(app) } finally { done.finish() } }.start()
     }
 }
 

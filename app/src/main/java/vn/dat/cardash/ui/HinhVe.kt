@@ -1,0 +1,60 @@
+package vn.dat.cardash.ui
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.unit.dp
+
+/** Bộ biểu tượng nét mảnh của AutoDrive (lưới 24×24), tô màu bằng tint của Icon. */
+object HinhVe {
+    private fun net(ten: String, d: String, day: Float = 1.8f, dac: Boolean = false): ImageVector {
+        val b = ImageVector.Builder(ten, 24.dp, 24.dp, 24f, 24f)
+        b.addPath(
+            pathData = addPathNodes(d),
+            fill = if (dac) SolidColor(Color.White) else null,
+            stroke = SolidColor(Color.White),
+            strokeLineWidth = day,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        )
+        return b.build()
+    }
+
+    val ungDung = net("ung_dung", "M4 4h6v6h-6zM14 4h6v6h-6zM4 14h6v6h-6zM14 14h6v6h-6z")
+    val caiDat = net("cai_dat", "M4 7h9M19 7h1M4 17h1M11 17h9M13.5 7a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M5.500 17a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0 -5 0")
+    val tiaSet = net("tia_set", "M13 3L5 13.500h6L10 21l8 -10.500h-6z")
+    val cong = net("cong", "M12 5v14M5 12h14")
+    val danDuong = net("dan_duong", "M20 4L4 11l7 2l2 7z")
+    val phongTo = net("phong_to", "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5")
+    val thuNho = net("thu_nho", "M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5")
+    val viTri = net("vi_tri", "M6 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M12 2v4M12 18v4M2 12h4M18 12h4")
+    val nha = net("nha", "M4 11l8 -7l8 7M6 9.500V20h12V9.500M10 20v-6h4v6")
+    val congTy = net("cong_ty", "M4 8h16v11H4zM9 8V5h6v3M4 13h16")
+    val taiNghe = net("tai_nghe", "M4 15v-3a8 8 0 0 1 16 0v3M3 14h4v6h-4zM17 14h4v6h-4z")
+    val danhSach = net("danh_sach", "M4 6h16M4 12h10M4 18h10M17 12.500v6l4 -3z")
+    val timKiem = net("tim_kiem", "M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M16 16l4.500 4.500")
+    val dong = net("dong", "M6 6l12 12M18 6L6 18")
+    val quayLai = net("quay_lai", "M15 5l-7 7l7 7")
+    val truoc = net("truoc", "M6 5v14M19 5v14L9 12z", dac = true)
+    val sau = net("sau", "M18 5v14M5 5v14l10 -7z", dac = true)
+    val phat = net("phat", "M8 5l11 7l-11 7z", dac = true)
+    val dung = net("dung", "M8 6v12M16 6v12", day = 4f)
+    val xe = net("xe", "M12 2.500L20.500 20.500L12 16L3.500 20.500Z", dac = true)
+
+    private const val MAY = "M7 17h10a4 4 0 0 0 0.500 -8A6 6 0 0 0 6 10a3.500 3.500 0 0 0 1 7z"
+    private val nang = net("nang", "M7.500 12a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M5 19l1.700 -1.700M17.300 6.700L19 5")
+    private val trang = net("trang", "M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z")
+    private val may = net("may", MAY)
+    private val mua = net("mua", "M7 14h10a4 4 0 0 0 0.500 -8A6 6 0 0 0 6 7a3.500 3.500 0 0 0 1 7zM8 17.500l-1 3M12.500 17.500l-1 3M17 17.500l-1 3")
+    private val dongSet = net("dong_set", "M7 13h10a4 4 0 0 0 0.500 -8A6 6 0 0 0 6 6a3.500 3.500 0 0 0 1 7zM12.500 14.500l-2.500 4h3.500l-2 3.500")
+
+    fun thoiTiet(ma: Int, ngay: Boolean): ImageVector = when (ma) {
+        0, 1 -> if (ngay) nang else trang
+        in 51..67, in 80..82 -> mua
+        in 95..99 -> dongSet
+        else -> may
+    }
+}

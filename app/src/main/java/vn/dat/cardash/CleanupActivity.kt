@@ -98,7 +98,7 @@ private fun ManHinh() {
                     Modifier.clip(RoundedCornerShape(12.dp)).background(if (chon.isEmpty()) p.the2 else p.xanh)
                         .clickable(enabled = chon.isNotEmpty()) { hangDoi.clear(); hangDoi.addAll(chon) }
                         .padding(horizontal = 18.dp, vertical = 12.dp),
-                ) { Text("Gỡ các app đã chọn", color = Color.White, fontSize = 16.sp) }
+                ) { Text("Gỡ các app đã chọn", color = if (chon.isEmpty()) p.chuMo else p.trenXanh, fontSize = 16.sp) }
             }
             Text("App tự cài gỡ được ngay. App [HỆ THỐNG] thường chỉ 'Tắt' được; đừng tắt camera/vô lăng/Bluetooth.",
                 color = p.chuMo, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))

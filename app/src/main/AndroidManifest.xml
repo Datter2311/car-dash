@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
     <application
         android:allowBackup="true"
@@ -38,6 +39,12 @@
         <activity android:name=".SettingsActivity" android:exported="false"
             android:screenOrientation="landscape"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+
+        <!-- Giữ GPS chạy khi Vietmap đang mở toàn màn hình, để quãng đường không bị hụt -->
+        <service
+            android:name=".HanhTrinhService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
 
         <service
             android:name=".MediaListenerService"

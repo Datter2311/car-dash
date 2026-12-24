@@ -14,7 +14,12 @@ android {
         minSdk = 24
         targetSdk = 29            // màn hình xe chạy Android 10
         versionCode = soBan
-        versionName = "2.0.$soBan"
+        versionName = "3.0.$soBan"
+        // Chỉ đóng gói thư viện bản đồ cho chip ARM của màn hình xe; -PmayAo thêm x86_64 để chạy máy ảo kiểm tra.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            if (project.hasProperty("mayAo")) abiFilters += "x86_64"
+        }
     }
 
     signingConfigs {
@@ -49,4 +54,5 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
+    implementation("org.maplibre.gl:android-sdk:11.5.1")   // bản đồ OpenStreetMap, nhẹ, không cần khóa
 }

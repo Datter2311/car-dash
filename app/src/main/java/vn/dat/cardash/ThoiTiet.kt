@@ -39,6 +39,8 @@ object ThoiTiet {
         return LAT_MD to LON_MD
     }
 
+    fun viTriGanNhat(ctx: Context): Pair<Double, Double> = viTri(ctx)
+
     fun capNhat(ctx: Context): Boolean {
         val (lat, lon) = viTri(ctx)
         val url = URL("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1")
@@ -59,11 +61,6 @@ object ThoiTiet {
         } catch (e: Exception) { false }
     }
 
-    fun bieuTuong(ma: Int, ngay: Boolean) = when (ma) {
-        0 -> if (ngay) "☀️" else "🌙"; 1,2 -> if (ngay) "⛅" else "☁️"; 3 -> "☁️"
-        45,48 -> "🌫️"; in 51..57 -> "🌦️"; in 61..67,in 80..82 -> "🌧️"
-        in 71..77,85,86 -> "❄️"; in 95..99 -> "⛈️"; else -> "☁️"
-    }
     fun moTa(ma: Int) = when (ma) {
         0 -> "Trời quang"; 1 -> "Ít mây"; 2 -> "Mây rải rác"; 3 -> "Nhiều mây"; 45,48 -> "Sương mù"
         in 51..57 -> "Mưa phùn"; in 61..65 -> "Mưa"; 66,67 -> "Mưa lạnh"; in 80..82 -> "Mưa rào"; in 95..99 -> "Dông"; else -> "Có mây"
