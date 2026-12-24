@@ -1,16 +1,21 @@
 package vn.dat.cardash.ui
 
+import android.app.Activity
+import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -88,6 +93,12 @@ val LocalPalette = staticCompositionLocalOf { DEM }
 
 @Composable
 fun CarTheme(toi: Boolean, content: @Composable () -> Unit) {
+    val w = (LocalContext.current as? Activity)?.window
+    SideEffect {
+        w?.statusBarColor = (if (toi) DEM else NGAY).nen.toArgb()
+        @Suppress("DEPRECATION")
+        w?.decorView?.systemUiVisibility = if (toi) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+    }
     CompositionLocalProvider(
         LocalPalette provides if (toi) DEM else NGAY,
         LocalTextStyle provides TextStyle(fontFamily = BeVietnam),

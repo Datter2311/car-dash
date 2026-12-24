@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -43,7 +42,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -63,7 +61,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -192,13 +189,6 @@ private fun ManHinhChinh(bamHome: Int) {
 
     CarTheme(toi) {
         val p = LocalPalette.current
-        SideEffect {
-            (ctx as? ComponentActivity)?.window?.let { w ->
-                w.statusBarColor = p.nen.toArgb()
-                @Suppress("DEPRECATION")
-                w.decorView.systemUiVisibility = if (toi) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-            }
-        }
         BoxWithConstraints(Modifier.fillMaxSize().background(p.nen).clipToBounds()) {
             // Vẽ theo khung thiết kế rộng 1280, không phụ thuộc mật độ điểm ảnh hãng đặt cho màn hình
             val tyLe = constraints.maxWidth / 1280f
@@ -255,7 +245,14 @@ private fun ManHinhChinh(bamHome: Int) {
                 }
                 Box(Modifier.offset(vx.dp, vy.dp).size(vr.dp, vc.dp)) {
                     val web = yt.web
-                    if (web != null) AndroidView({ web }, Modifier.fillMaxSize())
+                    if (che == Che.TIM_VIDEO) Row(
+                        Modifier.fillMaxWidth().height(64.dp).background(p.the).padding(start = 22.dp, end = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("Chọn video", color = p.chu, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Nut(HinhVe.dong, "Đóng danh sách") { che = Che.THUONG }
+                    }
+                    if (web != null) AndroidView({ web }, Modifier.fillMaxSize().padding(top = if (che == Che.TIM_VIDEO) 64.dp else 0.dp))
                     else Box(Modifier.fillMaxSize().background(p.the)) { ChuaCoVideo(yt, timVideo) }
                     if (web != null && chiTieng && che != Che.TIM_VIDEO) {
                         Box(Modifier.fillMaxSize().background(p.the).clickable { chiTieng = false }, contentAlignment = Alignment.Center) {
@@ -267,12 +264,9 @@ private fun ManHinhChinh(bamHome: Int) {
                         }
                     }
                     GocBo(p.nen)
-                    if (web != null) Row(Modifier.align(Alignment.TopEnd).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        when (che) {
-                            Che.TIM_VIDEO -> NutToi(HinhVe.dong, "Đóng danh sách") { che = Che.THUONG }
-                            Che.VIDEO_TO -> NutToi(HinhVe.thuNho, "Thu nhỏ video") { che = Che.THUONG }
-                            else -> NutToi(HinhVe.phongTo, "Phóng to video") { chiTieng = false; che = Che.VIDEO_TO }
-                        }
+                    if (web != null && che != Che.TIM_VIDEO) Box(Modifier.align(Alignment.TopEnd).padding(12.dp)) {
+                        if (che == Che.VIDEO_TO) NutToi(HinhVe.thuNho, "Thu nhỏ video") { che = Che.THUONG }
+                        else NutToi(HinhVe.phongTo, "Phóng to video") { chiTieng = false; che = Che.VIDEO_TO }
                     }
                 }
 

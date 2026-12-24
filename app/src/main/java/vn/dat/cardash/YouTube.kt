@@ -75,7 +75,7 @@ class YouTube(private val ctx: Context) {
     fun dongHan() { web?.let { it.loadUrl("about:blank"); it.destroy() }; web = null; trang = Trang() }
 
     companion object {
-        const val TRANG_CHU = "https://m.youtube.com/"
+        const val TRANG_CHU = "https://m.youtube.com/?hl=vi&gl=VN"
         private val CHO_PHEP = listOf("youtube.com", "youtu.be", "google.com", "google.com.vn")
         private val JS_DOC = """function(gon){
           var xem=location.pathname=='/watch', v=document.querySelector('video'), h=document.documentElement;
