@@ -61,7 +61,10 @@ private fun ManHinh() {
         val p = LocalPalette.current
         var cheDo by remember { mutableStateOf(Prefs.cheDo(ctx)) }
         var tuDon by remember { mutableStateOf(Prefs.tuDonRam(ctx)) }
-        var nhungYt by remember { mutableStateOf(Prefs.nhungYouTube(ctx)) }
+        var nha3D by remember { mutableStateOf(Prefs.nha3D(ctx)) }
+        var chiaDoi by remember { mutableStateOf(Prefs.danDuongChiaDoi(ctx)) }
+        var appDan by remember { mutableStateOf(CarApps.goiBanDo(ctx)) }
+        val dsDan = remember { CarApps.dsDanDuong(ctx) }
         var splitBat by remember { mutableStateOf(SplitService.daBat(ctx)) }
         var nhacQuyen by remember { mutableStateOf(NhacState.coQuyen(ctx)) }
         val chu = LocalLifecycleOwner.current
@@ -75,7 +78,7 @@ private fun ManHinh() {
         }
 
         Column(Modifier.fillMaxSize().background(p.nen).verticalScroll(rememberScrollState()).padding(24.dp)) {
-            Text("AutoDrive — Cài đặt", color = p.chu, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text("Cài đặt", color = p.chu, fontSize = 26.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(16.dp))
 
             Nhan("Giao diện")
@@ -87,29 +90,41 @@ private fun ManHinh() {
             Spacer(Modifier.height(16.dp))
 
             Nhan("Màn hình chính")
-            NutLon(if (nhungYt) "Nhúng YouTube trong khung phải: BẬT" else "Nhúng YouTube trong khung phải: TẮT", p.the2, p.chu) {
-                nhungYt = !nhungYt; Prefs.datNhungYouTube(ctx, nhungYt)
+            NutLon(if (nha3D) "Nhà 3D trên bản đồ: BẬT (tắt nếu thấy giật)" else "Nhà 3D trên bản đồ: TẮT", p.the2, p.chu) {
+                nha3D = !nha3D; Prefs.datNha3D(ctx, nha3D)
             }
             Spacer(Modifier.height(10.dp))
             NutLon("Mở ngăn ứng dụng", p.the2, p.chu) { ctx.startActivity(Intent(ctx, AppDrawerActivity::class.java)) }
             Spacer(Modifier.height(10.dp))
-            NutLon("🏠 Đặt AutoDrive làm màn hình chính (đổi lại được)", Color(0xFF2563EB), Color.White) {
+            NutLon("Đặt AutoDrive làm màn hình chính (đổi lại được)", p.xanh, p.trenXanh) {
                 Toast.makeText(ctx, "Chọn AutoDrive làm Home. Đổi lại ICAR cũng ở đây.", Toast.LENGTH_LONG).show()
                 try { ctx.startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) } catch (e: Exception) { ctx.startActivity(Intent(Settings.ACTION_SETTINGS)) }
             }
             Spacer(Modifier.height(16.dp))
 
-            Nhan("Chia đôi màn hình thật")
-            NutLon(if (splitBat) "Tự chia đôi (trợ năng): ĐÃ BẬT" else "Bật 'Tự chia đôi' (trợ năng) — khuyên bật", p.xanh, Color.White) {
+            Nhan("Nút Dẫn đường mở app nào")
+            if (dsDan.isEmpty()) Text("Chưa cài Vietmap hoặc Google Maps", color = p.chuMo, fontSize = 15.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                for (a in dsDan) ChonNho(a.ten, appDan == a.goi) { appDan = a.goi; Prefs.datAppDanDuong(ctx, a.goi) }
+            }
+            Spacer(Modifier.height(16.dp))
+
+            Nhan("Khi bấm Dẫn đường")
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ChonNho("Toàn màn hình", !chiaDoi) { chiaDoi = false; Prefs.datDanDuongChiaDoi(ctx, false) }
+                ChonNho("Nửa màn, nửa kia là YouTube", chiaDoi) { chiaDoi = true; Prefs.datDanDuongChiaDoi(ctx, true) }
+            }
+            Spacer(Modifier.height(10.dp))
+            NutLon(if (splitBat) "Quyền chia nửa màn hình: ĐÃ CẤP" else "Cấp quyền chia nửa màn hình (cần cho lựa chọn thứ hai)", p.the2, p.chu) {
                 SplitService.moCaiDat(ctx)
                 Toast.makeText(ctx, "Tìm 'AutoDrive' trong Trợ năng và bật lên", Toast.LENGTH_LONG).show()
             }
             Spacer(Modifier.height(16.dp))
 
             Nhan("Dọn dẹp")
-            NutLon(if (tuDon) "Tự dọn RAM: BẬT" else "Tự dọn RAM: TẮT", p.the2, p.chu) { tuDon = !tuDon; Prefs.datTuDonRam(ctx, tuDon) }
+            NutLon(if (tuDon) "Tự dọn khi RAM gần hết: BẬT" else "Tự dọn khi RAM gần hết: TẮT", p.the2, p.chu) { tuDon = !tuDon; Prefs.datTuDonRam(ctx, tuDon) }
             Spacer(Modifier.height(10.dp))
-            NutLon("Dọn app (tick chọn để gỡ)", p.xanh, Color.White) { ctx.startActivity(Intent(ctx, CleanupActivity::class.java)) }
+            NutLon("Dọn app (tick chọn để gỡ)", p.xanh, p.trenXanh) { ctx.startActivity(Intent(ctx, CleanupActivity::class.java)) }
             Spacer(Modifier.height(10.dp))
             NutLon("Dọn RAM ngay", p.the2, p.chu) {
                 Toast.makeText(ctx, "Đang dọn…", Toast.LENGTH_SHORT).show()
@@ -121,7 +136,7 @@ private fun ManHinh() {
             Spacer(Modifier.height(16.dp))
 
             Nhan("Quyền")
-            NutLon("Cấp quyền vị trí (tốc độ GPS + thời tiết)", p.the2, p.chu) {
+            NutLon("Cấp quyền vị trí (bản đồ, tốc độ, thời tiết)", p.the2, p.chu) {
                 xinViTri.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
             }
             Spacer(Modifier.height(10.dp))
@@ -153,6 +168,6 @@ private fun NutLon(s: String, mau: Color, chuMau: Color, onClick: () -> Unit) {
 private fun ChonNho(s: String, chon: Boolean, onClick: () -> Unit) {
     val p = LocalPalette.current
     Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (chon) p.xanh else p.the2).clickable { onClick() }.padding(horizontal = 18.dp, vertical = 12.dp)) {
-        Text(s, color = if (chon) Color.White else p.chu, fontSize = 15.sp)
+        Text(s, color = if (chon) p.trenXanh else p.chu, fontSize = 15.sp)
     }
 }

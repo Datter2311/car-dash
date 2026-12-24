@@ -69,7 +69,40 @@ object CarApps {
         return null
     }
 
-    fun goiBanDo(ctx: Context): String? = timGoi(ctx, "vietmap", "com.google.android.apps.maps", "maps")
+    fun daCai(ctx: Context, goi: String): Boolean = ctx.packageManager.getLaunchIntentForPackage(goi) != null
+
+    fun goiBanDo(ctx: Context): String? =
+        Prefs.appDanDuong(ctx)?.takeIf { daCai(ctx, it) }
+            ?: timGoi(ctx, "vietmap", "com.google.android.apps.maps", "maps")
+
+    fun dsDanDuong(ctx: Context): List<AppInfo> =
+        danhSach(ctx).filter { a -> listOf("vietmap", "apps.maps", "waze", "navitel", "goong").any { a.goi.contains(it, true) || a.ten.contains(it, true) } }.take(4)
+
+    /** 4 ô app mặc định ở cột trái, đổi được bằng cách nhấn giữ. */
+    fun macDinhO(ctx: Context, i: Int): String? = when (i) {
+        0 -> timGoi(ctx, "bluetooth", "dialer", "điện thoại")
+        1 -> timGoi(ctx, "com.zing.zalo", "zalo")
+        2 -> timGoi(ctx, "com.spotify.music", "spotify")
+        else -> timGoi(ctx, "360", "camera")
+    }
+
+    /** Mở app dẫn đường, kèm điểm đến nếu app đó nhận. Trả về false khi chưa cài app nào. */
+    fun danDuong(ctx: Context, den: Pair<Double, Double>? = null): Boolean {
+        val goi = goiBanDo(ctx) ?: return false
+        if (den == null) {
+            if (Prefs.danDuongChiaDoi(ctx)) return chiaDoi(ctx, goi, goiYouTube(ctx)) || mo(ctx, goi)
+            return mo(ctx, goi)
+        }
+        val (lat, lon) = den
+        val thu = if (goi == "com.google.android.apps.maps") listOf("google.navigation:q=$lat,$lon") else listOf("geo:$lat,$lon?q=$lat,$lon")
+        for (u in thu) {
+            val i = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(u)).setPackage(goi).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (i.resolveActivity(ctx.packageManager) == null) continue
+            try { ctx.startActivity(i); return true } catch (_: Exception) {}
+        }
+        android.widget.Toast.makeText(ctx, "${ten(ctx, goi)} không nhận điểm đến từ ngoài, anh chọn trong app nhé", android.widget.Toast.LENGTH_LONG).show()
+        return mo(ctx, goi)
+    }
     fun goiYouTube(ctx: Context): String? = timGoi(ctx, "com.google.android.youtube", "youtube")
 
     /** Chia đôi màn hình thật: mở app trái trước, ghép app phải kế bên (best-effort trên Android 10). */
@@ -102,6 +135,8 @@ object CarApps {
         "launcher", "icar", "camera", "360", "canbus", "mcu", "radio", "tpms", "dvr",
         "avin", "aux", "carlink", "autokit", "swc", "steering", "bt", "inputmethod",
         "ime", "settings", "systemui", "provider", "phone", "dialer",
+        // app đang dẫn đường, nghe nhạc, nhắn tin: tắt đi là mất tuyến / mất nhạc / mất tin
+        "vietmap", "maps", "navi", "spotify", "music", "zing", "webview",
     )
 
     fun ramTrongMb(ctx: Context): Long {
@@ -109,6 +144,11 @@ object CarApps {
         val mi = ActivityManager.MemoryInfo(); am.getMemoryInfo(mi)
         return mi.availMem / (1024 * 1024)
     }
+
+    private const val RAM_THAP_MB = 500L
+
+    /** Tự dọn chỉ khi RAM trống xuống thấp: dọn lúc còn dư chỉ làm app mở lại chậm hơn. */
+    fun donRamNeuCan(ctx: Context) { if (ramTrongMb(ctx) < RAM_THAP_MB) donRam(ctx) }
 
     fun donRam(ctx: Context): Long {
         val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager

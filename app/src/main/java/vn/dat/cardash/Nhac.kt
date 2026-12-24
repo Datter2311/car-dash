@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaController
@@ -22,6 +23,13 @@ object NhacState {
     @Volatile var nghiSi = ""
     @Volatile var goi = ""
     @Volatile var dangPhat = false
+    @Volatile var anh: Bitmap? = null
+    @Volatile var dai = 0L               // độ dài bài, ms
+    @Volatile private var viTri = 0L     // vị trí lúc cập nhật gần nhất
+    @Volatile private var luc = 0L
+
+    fun dangO(): Long = if (dangPhat && luc > 0) viTri + (SystemClock.elapsedRealtime() - luc) else viTri
+    fun tua(ctx: Context, ms: Long) { phien(ctx)?.transportControls?.seekTo(ms) }
     @Volatile var ban = 0L   // tăng mỗi lần đổi, để Compose nhận biết
 
     fun coQuyen(ctx: Context): Boolean {
@@ -35,13 +43,18 @@ object NhacState {
     } catch (e: SecurityException) { null }
 
     fun docTu(c: MediaController?) {
-        if (c == null) { ten=""; nghiSi=""; goi=""; dangPhat=false }
+        if (c == null) { ten=""; nghiSi=""; goi=""; dangPhat=false; anh=null; dai=0; viTri=0; luc=0 }
         else {
             val md = c.metadata
             ten = md?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: ""
             nghiSi = md?.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: md?.getString(MediaMetadata.METADATA_KEY_ALBUM) ?: ""
             goi = c.packageName
-            dangPhat = c.playbackState?.state == PlaybackState.STATE_PLAYING
+            anh = md?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: md?.getBitmap(MediaMetadata.METADATA_KEY_ART)
+            dai = md?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
+            val ps = c.playbackState
+            viTri = ps?.position ?: 0L
+            luc = ps?.lastPositionUpdateTime ?: 0L
+            dangPhat = ps?.state == PlaybackState.STATE_PLAYING
         }
         ban++
     }

@@ -1,0 +1,52 @@
+name: Kiểm tra nhánh (không phát hành)
+
+on:
+  push:
+    branches: ["v3-**"]
+
+permissions:
+  contents: read
+
+jobs:
+  may-ao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.7" }
+      - name: Biên dịch
+        run: gradle assembleDebug -PmayAo --no-daemon --stacktrace
+      - name: Bật KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Chạy trên máy ảo Android 10, 1280x720, RAM 3 GB
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          target: google_apis
+          arch: x86_64
+          ram-size: 3072M
+          emulator-options: -skin 1280x720 -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash .github/may-ao.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: anh-chup, path: anh/ }
+      - name: In ảnh ra nhật ký
+        if: always()
+        run: |
+          pip install -q pillow
+          python3 - <<'PY'
+          import base64, glob, io, os
+          from PIL import Image
+          for f in sorted(glob.glob("anh/*.png")):
+              b = io.BytesIO(); Image.open(f).convert("RGB").save(b, "JPEG", quality=72)
+              s = base64.b64encode(b.getvalue()).decode()
+              for i in range(0, len(s), 4000): print(f"ANH|{os.path.basename(f)}|{s[i:i+4000]}")
+          for f in ("anh/khoi-dong.txt", "anh/loi.txt", "anh/ram.txt"):
+              if os.path.exists(f):
+                  for d in open(f, errors="replace").read().splitlines()[:45]: print(f"CHU|{os.path.basename(f)}|{d}")
+          PY
