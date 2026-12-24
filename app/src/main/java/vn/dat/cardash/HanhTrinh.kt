@@ -63,13 +63,18 @@ object HanhTrinh {
         val dichChuyen = cu?.distanceTo(l) ?: 0f
         val v = if (l.hasSpeed()) l.speed
         else if (cu != null && l.time > cu.time) dichChuyen / ((l.time - cu.time) / 1000f) else 0f
+        // Điểm GPS nhảy vọt (vừa bắt sóng, ra khỏi hầm): không cộng vào quãng đường
+        val giay = if (cu != null) ((l.time - cu.time) / 1000f).coerceAtLeast(1f) else 1f
+        val nhayXa = dichChuyen / giay > 70f
         val dangChay = v > 0.8f && v < 70f            // dưới 3 km/h coi như đứng yên, GPS hay trôi
         kmh = if (dangChay) (v * 3.6f).roundToInt() else 0
         if (dangChay) {
             if (batDau == 0L || bayGio - lucChay > NGHI_MOI_CHUYEN) { batDau = bayGio; met = 0f; vet.clear() }
-            else if (cu != null) met += dichChuyen
+            else if (cu != null && !nhayXa) met += dichChuyen
             lucChay = bayGio
-            if (l.hasBearing() && v > 1.4f) huong = l.bearing
+            if (nhayXa) vet.clear()
+            if (l.hasBearing() && l.bearing != 0f && v > 1.4f) huong = l.bearing
+            else if (cu != null && dichChuyen > 5f) huong = (cu.bearingTo(l) + 360f) % 360f   // GPS không báo hướng
             vet.addLast(l)
             while (vet.size > VET_TOI_DA) vet.removeFirst()
         }
