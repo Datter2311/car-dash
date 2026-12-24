@@ -204,7 +204,7 @@ private fun ManHinhChinh(bamHome: Int) {
                 Box(Modifier.offset(96.dp, 12.dp).size(bdRong.dp, c.dp)) {
                     BanDo(
                         Modifier.fillMaxSize(), toi, nha3D, tyLe, (bdRong * tyLe).toInt(), (c * tyLe).toInt(), (xeY * tyLe).toInt(),
-                        theo = theo, hien = dangMo && che != Che.VIDEO_TO,
+                        theo = theo, hien = dangMo && che != Che.VIDEO_TO, biChe = che == Che.VIDEO_TO,
                         khiKeo = { theo = false }, khiGiu = { a, b -> diemGiu = a to b }, khiCoTenDuong = { tenDuong = it },
                     )
                     GocBo(p.nen)

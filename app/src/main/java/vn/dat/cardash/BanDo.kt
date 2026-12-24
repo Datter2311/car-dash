@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -52,7 +53,7 @@ private const val KHUNG_HINH = 30                    // đủ mượt cho bản 
 @Composable
 fun BanDo(
     modifier: Modifier, toi: Boolean, nha3D: Boolean, tyLe: Float, rong: Int, cao: Int, xeY: Int,
-    theo: Boolean, hien: Boolean,
+    theo: Boolean, hien: Boolean, biChe: Boolean,
     khiKeo: () -> Unit, khiGiu: (Double, Double) -> Unit, khiCoTenDuong: (String) -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -106,7 +107,8 @@ fun BanDo(
         m.setStyle(Style.Builder().fromJson(KieuBanDo.json(toi, nha3D)).withImage("xe", anhXe(toi, tyLe))) { kieu = it }
     }
 
-    AndroidView({ view }, modifier)
+    // Video phóng to che kín thì ẩn hẳn, khỏi ghép lớp bản đồ. Không dùng [hien]: nó tắt cả khi rời launcher, lúc về sẽ nháy.
+    AndroidView({ view }, modifier, update = { it.visibility = if (biChe) View.INVISIBLE else View.VISIBLE })
 
     // Bám xe: mỗi lần có GPS, trượt camera đều trong 1 giây tới vị trí mới
     val viTri = HanhTrinh.viTri
