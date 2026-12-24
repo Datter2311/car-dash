@@ -57,7 +57,6 @@ fun BanDo(
 
     val view = remember {
         MapLibre.getInstance(ctx.applicationContext)
-        OfflineManager.getInstance(ctx.applicationContext).setMaximumAmbientCacheSize(DEM_TOI_DA, null)
         val (lat, lon) = ThoiTiet.viTriGanNhat(ctx)
         val o = MapLibreMapOptions.createFromAttributes(ctx)
             .camera(CameraPosition.Builder().target(LatLng(lat, lon)).zoom(16.0).tilt(50.0).build())
@@ -128,6 +127,12 @@ fun BanDo(
         // Vệt đã đi: bỏ điểm mới nhất vì camera còn đang trượt tới đó
         val diem = HanhTrinh.vet.dropLast(if (theo) 1 else 0).map { Point.fromLngLat(it.longitude, it.latitude) }
         if (diem.size > 1) s.getSourceAs<GeoJsonSource>("vet")?.setGeoJson(LineString.fromLngLats(diem))
+    }
+
+    // Nới bộ nhớ đệm sau khi bản đồ đã hiện, vì việc này chiếm luồng tải dữ liệu
+    LaunchedEffect(Unit) {
+        delay(60_000)
+        OfflineManager.getInstance(ctx.applicationContext).setMaximumAmbientCacheSize(DEM_TOI_DA, null)
     }
 
     // Tên đường: đọc ngay từ dữ liệu bản đồ đã tải, không gọi mạng

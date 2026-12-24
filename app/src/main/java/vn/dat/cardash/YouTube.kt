@@ -81,13 +81,23 @@ class YouTube(private val ctx: Context) {
           var xem=location.pathname=='/watch', v=document.querySelector('video'), h=document.documentElement;
           if(!document.getElementById('ad-css')){var s=document.createElement('style');s.id='ad-css';s.textContent=
             'html.ad-gon,html.ad-gon body{overflow:hidden!important;background:#000!important}'+
-            'html.ad-gon ytm-mobile-topbar-renderer,html.ad-gon ytm-pivot-bar-renderer,html.ad-gon .mobile-topbar-header{display:none!important}'+
-            'html.ad-gon #player-container-id,html.ad-gon .player-container{position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;margin:0!important;padding:0!important;z-index:99999!important;background:#000!important}'+
-            'html.ad-gon #player,html.ad-gon #movie_player,html.ad-gon .html5-video-container{width:100%!important;height:100%!important;padding:0!important}'+
-            'html.ad-gon video{width:100vw!important;height:100vh!important;top:0!important;left:0!important;object-fit:contain!important}';
+            '.ad-an{display:none!important}'+
+            '.ad-cha{transform:none!important;filter:none!important;contain:none!important;overflow:visible!important;position:static!important;margin:0!important;padding:0!important}'+
+            '.ad-khung{position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;z-index:99999!important;background:#000!important}'+
+            '.ad-khung #player,.ad-khung #movie_player,.ad-khung .html5-video-container{width:100%!important;height:100%!important;padding:0!important}'+
+            '.ad-khung video{width:100vw!important;height:100vh!important;top:0!important;left:0!important;object-fit:contain!important}';
             (document.head||h).appendChild(s)}
-          var doi=(xem&&gon)!=h.classList.contains('ad-gon');
-          h.classList.toggle('ad-gon',xem&&gon);
+          var bat=xem&&gon&&!!v, doi=bat!=h.classList.contains('ad-gon');
+          h.classList.toggle('ad-gon',bat);
+          if(doi||bat){
+            var giu=[],khung=null;
+            if(bat){khung=v.closest('#player-container-id')||v.closest('.player-container')||v.closest('#player')||v.closest('#movie_player')||v.parentElement;
+              for(var e=khung;e&&e!=document.body;e=e.parentElement)giu.push(e)}
+            if(doi||!khung.classList.contains('ad-khung'))['ad-khung','ad-cha','ad-an'].forEach(function(c){
+              [].slice.call(document.querySelectorAll('.'+c)).forEach(function(x){x.classList.remove(c)})});
+            giu.forEach(function(e){e.classList.add(e==khung?'ad-khung':'ad-cha');
+              [].slice.call(e.parentElement.children).forEach(function(x){if(x!=e&&!/^(SCRIPT|STYLE|LINK)${'$'}/.test(x.tagName))x.classList.add('ad-an')})});
+          }
           if(doi)window.dispatchEvent(new Event('resize'));
           var k=document.querySelector('ytm-slim-owner-renderer .slim-owner-channel-name, .slim-owner-channel-name, .ytm-channel-name');
           return JSON.stringify({xem:xem&&!!v,url:location.href,

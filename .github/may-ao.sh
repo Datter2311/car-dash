@@ -18,7 +18,7 @@ PY
 che() { adb shell am force-stop $G; adb shell "mkdir -p /data/data/$G/shared_prefs; echo '<map><string name=\"che_do\">$1</string><string name=\"video_url\">https://m.youtube.com/watch?v=aqz-KE-bpKQ</string><string name=\"video_ten\">Big Buck Bunny</string></map>' > /data/data/$G/shared_prefs/autodrive.xml; chmod 777 /data/data/$G/shared_prefs; chmod 666 /data/data/$G/shared_prefs/autodrive.xml"; }
 che dem
 adb shell am start -W -n $G/.LauncherActivity | tee anh/khoi-dong.txt
-xe 0 45; chup 1-dem
+xe 0 12; chup 0-dem-12-giay; xe 12 30; chup 1-dem
 che ngay
 adb shell am start -W -n $G/.LauncherActivity; xe 45 25; chup 2-ngay
 adb shell input tap 731 81; xe 70 8; chup 3-ban-do-to
@@ -31,5 +31,6 @@ adb shell input tap 1228 184; xe 135 6; chup 7-video-to
 adb shell input tap 1228 76; sleep 2; adb shell input tap 840 652; xe 141 6; chup 8-chi-tieng
 adb shell dumpsys meminfo $G > anh/ram.txt
 adb logcat -d > anh/logcat.txt
+grep -E "Mbgl" anh/logcat.txt | head -14 | cut -c1-170 > anh/khoi-dong.txt.2; cat anh/khoi-dong.txt.2 >> anh/khoi-dong.txt
 grep -E "FATAL|E AndroidRuntime|[EW] Mbgl|chromium" anh/logcat.txt | head -60 > anh/loi.txt; cat anh/loi.txt
 ! grep -q "FATAL EXCEPTION" anh/logcat.txt
