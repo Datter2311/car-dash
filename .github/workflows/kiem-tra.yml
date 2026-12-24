@@ -35,3 +35,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: anh-chup, path: anh/ }
+      - name: In ảnh ra nhật ký
+        if: always()
+        run: |
+          pip install -q pillow
+          python3 - <<'PY'
+          import base64, glob, io, os
+          from PIL import Image
+          for f in sorted(glob.glob("anh/*.png")):
+              b = io.BytesIO(); Image.open(f).convert("RGB").save(b, "JPEG", quality=72)
+              s = base64.b64encode(b.getvalue()).decode()
+              for i in range(0, len(s), 4000): print(f"ANH|{os.path.basename(f)}|{s[i:i+4000]}")
+          for f in ("anh/khoi-dong.txt", "anh/loi.txt", "anh/ram.txt"):
+              if os.path.exists(f):
+                  for d in open(f, errors="replace").read().splitlines()[:45]: print(f"CHU|{os.path.basename(f)}|{d}")
+          PY
