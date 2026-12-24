@@ -3,6 +3,7 @@ package vn.dat.cardash
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
+import android.view.ViewGroup
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -28,6 +29,8 @@ class YouTube(private val ctx: Context) {
     @SuppressLint("SetJavaScriptEnabled")
     fun mo(url: String = TRANG_CHU) {
         val w = web ?: WebView(ctx).apply {
+            // Không để wrap_content: khi đó WebView tính 100vh = 0 và video cao bằng 0
+            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             setBackgroundColor(Color.BLACK)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -90,11 +93,11 @@ class YouTube(private val ctx: Context) {
             'html.ad-gon,html.ad-gon body{overflow:hidden!important;background:#000!important;min-height:100vh!important}'+
             '.ad-an{display:none!important}'+
             '.ad-cha{transform:none!important;filter:none!important;contain:none!important;overflow:visible!important;position:static!important;margin:0!important;padding:0!important}'+
-            '.ad-khung{position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;z-index:99999!important;background:#000!important}'+
+            '.ad-khung{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;z-index:99999!important;background:#000!important}'+
             '.ad-khung #player,.ad-khung #movie_player,.ad-khung .html5-video-container{width:100%!important;height:100%!important;padding:0!important}'+
-            '.ad-khung video{width:100vw!important;height:100vh!important;top:0!important;left:0!important;object-fit:contain!important}';
+            '.ad-khung video{width:100%!important;height:100%!important;top:0!important;left:0!important;object-fit:contain!important}';
             (document.head||h).appendChild(s)}
-          var bat=xem&&gon&&!!v, doi=bat!=h.classList.contains('ad-gon');
+          var bat=xem&&gon&&!!v&&(v.readyState>0||document.body.classList.contains('loading')), doi=bat!=h.classList.contains('ad-gon');
           h.classList.toggle('ad-gon',bat);
           if(doi||bat){
             var giu=[],khung=null;
