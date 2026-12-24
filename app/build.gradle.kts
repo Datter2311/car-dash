@@ -55,4 +55,5 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("org.maplibre.gl:android-sdk:11.5.1")   // bản đồ OpenStreetMap, nhẹ, không cần khóa
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")   // cùng bản MapLibre đang dùng
 }

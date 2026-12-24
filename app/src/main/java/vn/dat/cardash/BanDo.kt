@@ -20,6 +20,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import kotlinx.coroutines.delay
+import okhttp3.Dispatcher
+import okhttp3.Dns
+import okhttp3.OkHttpClient
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -28,12 +31,16 @@ import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
+import org.maplibre.android.module.http.HttpRequestUtil
 import org.maplibre.android.offline.OfflineManager
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
+import java.net.Inet4Address
+import java.net.InetAddress
+import java.util.concurrent.TimeUnit
 
 private const val DEM_TOI_DA = 200L * 1024 * 1024   // 200 MB bản đồ đã xem, dùng lại khi mất mạng
 private const val KHUNG_HINH = 30                    // đủ mượt cho bản đồ, nhường GPU cho video
@@ -57,6 +64,7 @@ fun BanDo(
 
     val view = remember {
         MapLibre.getInstance(ctx.applicationContext)
+        HttpRequestUtil.setOkHttpClient(MangBanDo.khach)
         val (lat, lon) = ThoiTiet.viTriGanNhat(ctx)
         val o = MapLibreMapOptions.createFromAttributes(ctx)
             .camera(CameraPosition.Builder().target(LatLng(lat, lon)).zoom(16.0).tilt(50.0).build())
@@ -150,6 +158,18 @@ fun BanDo(
             delay(3000)
         }
     }
+}
+
+/** Mạng cho bản đồ: thử IPv4 trước, vì mạng có IPv6 chập chờn làm lần tải đầu phải chờ hết giờ từng địa chỉ. */
+private object MangBanDo {
+    val khach: OkHttpClient = OkHttpClient.Builder()
+        .dns(object : Dns {
+            override fun lookup(hostname: String): List<InetAddress> = Dns.SYSTEM.lookup(hostname).sortedBy { it !is Inet4Address }
+        })
+        .connectTimeout(5, TimeUnit.SECONDS)
+        .readTimeout(15, TimeUnit.SECONDS)
+        .dispatcher(Dispatcher().apply { maxRequestsPerHost = 12 })
+        .build()
 }
 
 private fun anhXe(toi: Boolean, tyLe: Float): Bitmap {
