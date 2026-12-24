@@ -32,6 +32,5 @@ adb shell input tap 1228 76; sleep 2; adb shell input tap 840 652; xe 141 6; chu
 adb shell dumpsys meminfo $G > anh/ram.txt
 adb logcat -d > anh/logcat.txt
 grep -E "Mbgl" anh/logcat.txt | head -14 | cut -c1-170 > anh/khoi-dong.txt.2; cat anh/khoi-dong.txt.2 >> anh/khoi-dong.txt
-grep -E "ADDO" anh/logcat.txt | tail -4 | cut -c1-1500 >> anh/khoi-dong.txt
 grep -E "FATAL|E AndroidRuntime|[EW] Mbgl|chromium" anh/logcat.txt | head -60 > anh/loi.txt; cat anh/loi.txt
 ! grep -q "FATAL EXCEPTION" anh/logcat.txt
