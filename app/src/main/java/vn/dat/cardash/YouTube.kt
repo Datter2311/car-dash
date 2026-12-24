@@ -98,13 +98,14 @@ class YouTube(private val ctx: Context) {
           h.classList.toggle('ad-gon',bat);
           if(doi||bat){
             var giu=[],khung=null;
-            if(bat){khung=v.closest('#player-container-id')||v.closest('.player-container')||v.closest('#player')||v.closest('#movie_player')||v.parentElement;
+            if(bat){for(var t=v.parentElement;t&&t!=document.body;t=t.parentElement)if(t.id=='player-container-id'||t.id=='player'||t.id=='movie_player'||t.classList.contains('player-container'))khung=t;khung=khung||v.parentElement;
               for(var e=khung;e&&e!=document.body;e=e.parentElement)giu.push(e)}
             if(doi||!khung.classList.contains('ad-khung'))['ad-khung','ad-cha','ad-an'].forEach(function(c){
               [].slice.call(document.querySelectorAll('.'+c)).forEach(function(x){x.classList.remove(c)})});
             giu.forEach(function(e){e.classList.add(e==khung?'ad-khung':'ad-cha');
               [].slice.call(e.parentElement.children).forEach(function(x){if(x!=e&&!/^(SCRIPT|STYLE|LINK)${'$'}/.test(x.tagName))x.classList.add('ad-an')})});
           }
+          /*DO*/if(bat){var mt=function(e){var r=e.getBoundingClientRect(),q=[];for(;e&&e!=h;e=e.parentElement)q.push(e.tagName+'#'+e.id+'.'+String(e.className).slice(0,60));return [r.x,r.y,r.width,r.height].map(Math.round)+' '+q.join(' < ')};console.log('ADDO V '+innerWidth+'x'+innerHeight+' '+mt(v));[].slice.call(document.querySelectorAll('button,a')).filter(function(x){return /^Sign in${'$'}/.test(x.textContent.trim())}).slice(0,3).forEach(function(x){console.log('ADDO S '+mt(x))})}/*DO*/
           if(doi)window.dispatchEvent(new Event('resize'));
           var k=document.querySelector('ytm-slim-owner-renderer .slim-owner-channel-name, .slim-owner-channel-name, .ytm-channel-name');
           return JSON.stringify({xem:xem&&!!v,url:location.href,
