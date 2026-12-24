@@ -1,21 +1,19 @@
-# Car Dash
+# Car Dash (AutoDrive)
 
-App Android cho màn hình ICAR Elliview (UIS7862, Android 10, 1280×720) trên xe.
+Launcher Android cho màn hình ICAR Elliview (UIS7862, Android 10, 1280×720, RAM 3 GB) trên xe.
 
-## Màn hình chính (toàn màn hình)
+## Màn hình chính
 
-Chạm icon Car Dash mở ra màn tối ưu cho xe: thanh mỏng giờ/thời tiết/âm lịch + nút dọn RAM; hai ô lớn **Bản đồ** và **YouTube**; nút **chia đôi màn hình**; hàng dưới một dòng: đang phát + app hay dùng. Không thay launcher ICAR. Nút bánh răng mở phần Cài đặt.
+- **Trái:** cột mỏng gồm tất cả app, 4 ô app (nhấn giữ để đổi), dọn RAM, cài đặt.
+- **Giữa:** bản đồ OpenStreetMap chạy theo xe, tên đường, phường, tốc độ GPS, thời gian và quãng đường của chuyến. Nhấn giữ một điểm để đi tới đó hoặc lưu làm Nhà / Công ty.
+- **Phải:** giờ, âm lịch, thời tiết; YouTube; bộ nút điều khiển dùng chung cho YouTube và app nhạc.
+- **Dẫn đường** mở Vietmap / Google Maps toàn màn hình, hoặc nửa màn cạnh app YouTube (chọn trong Cài đặt).
 
-## Widget (đặt lên màn ICAR)
+Bản đồ nền không chỉ từng ngã rẽ và không báo tốc độ giới hạn.
 
-| Widget | Nội dung |
-|---|---|
-| Đồng hồ · Thời tiết · Âm lịch | Giờ lớn, thứ ngày, âm lịch + năm can chi, thời tiết Open-Meteo theo GPS (mặc định TP.HCM), tự cập nhật 30 phút |
-| Thanh mở nhanh | 6 ứng dụng, chọn lại bằng nút ⋮ (mặc định: Vietmap, Maps, Zalo, Spotify, Camera 360, YouTube) |
-| Điều khiển nhạc | Tên bài, lùi bài, phát/dừng, chuyển bài; dùng với Spotify, YouTube, app nhạc bất kỳ |
-| Dọn RAM | Ô vuông, chạm để tắt tiến trình nền của app không thiết yếu, cho camera lùi và máy nhẹ hơn (không đụng app camera/vô lăng/Bluetooth) |
+## Dữ liệu gửi ra ngoài
 
-App chính: cấp quyền, tải thời tiết, hướng dẫn, và **Dọn dẹp** (danh sách ứng dụng, chạm để Gỡ/Tắt, chia sẻ danh sách tên gói).
+Bản đồ: OpenFreeMap. Tên phường: Nominatim (OpenStreetMap), hỏi khi xe đi quá 700 m. Thời tiết: Open-Meteo. Cả ba đều nhận vị trí gần đúng hoặc tọa độ xe, không kèm tài khoản.
 
 ## Tải thẳng lên màn hình xe (màn có mạng)
 

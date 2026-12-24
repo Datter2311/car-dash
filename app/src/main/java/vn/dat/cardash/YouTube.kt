@@ -3,6 +3,7 @@ package vn.dat.cardash
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -39,6 +40,12 @@ class YouTube(private val ctx: Context) {
                     val h = r.url.host ?: return true
                     val duoc = r.url.scheme == "https" && CHO_PHEP.any { h == it || h.endsWith(".$it") }
                     return !duoc
+                }
+                // Máy thiếu RAM, Android tắt tiến trình trang web: bỏ trang đi, giữ launcher sống
+                override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean {
+                    if (web === v) { web = null; trang = Trang() }
+                    v.destroy()
+                    return true
                 }
             }
         }.also { web = it }
@@ -80,7 +87,7 @@ class YouTube(private val ctx: Context) {
         private val JS_DOC = """function(gon){
           var xem=location.pathname=='/watch', v=document.querySelector('video'), h=document.documentElement;
           if(!document.getElementById('ad-css')){var s=document.createElement('style');s.id='ad-css';s.textContent=
-            'html.ad-gon,html.ad-gon body{overflow:hidden!important;background:#000!important}'+
+            'html.ad-gon,html.ad-gon body{overflow:hidden!important;background:#000!important;min-height:100vh!important}'+
             '.ad-an{display:none!important}'+
             '.ad-cha{transform:none!important;filter:none!important;contain:none!important;overflow:visible!important;position:static!important;margin:0!important;padding:0!important}'+
             '.ad-khung{position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;z-index:99999!important;background:#000!important}'+

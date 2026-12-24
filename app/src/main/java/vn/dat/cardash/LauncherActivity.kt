@@ -243,7 +243,7 @@ private fun ManHinhChinh(bamHome: Int) {
                     Che.VIDEO_TO -> listOf(96f, 12f, 1172f, c)
                     Che.BAN_DO_TO -> listOf(1400f, 120f, 480f, 270f)   // ngoài màn hình, tiếng vẫn chạy
                 }
-                Box(Modifier.offset(vx.dp, vy.dp).size(vr.dp, vc.dp)) {
+                Box(Modifier.offset(vx.dp, vy.dp).size(vr.dp, vc.dp).background(if (yt.web != null) Color.Black else p.the)) {
                     val web = yt.web
                     if (che == Che.TIM_VIDEO) Row(
                         Modifier.fillMaxWidth().height(64.dp).background(p.the).padding(start = 22.dp, end = 6.dp),
