@@ -33,7 +33,7 @@ adb shell input tap 1226 632; sleep 2; adb shell input tap 732 136; xe 141 8; ch
 che ngay; adb shell am start -W -n $G/.LauncherActivity; xe 60 12
 adb shell input tap 665 620; sleep 4; adb shell input tap 500 82; sleep 2; adb shell input text "Ben%sThanh"; xe 72 10; chup 9-tim-duong
 adb shell input tap 380 160; xe 82 25; chup 10-chi-duong
-adb shell input tap 1154 470; xe 107 8; chup 11-chi-duong-hep
+adb shell input tap 1218 470; xe 107 8; chup 11-chi-duong-hep
 adb shell dumpsys input_method | grep -E "mInputShown|mServedView" | head -3 >> anh/khoi-dong.txt
 adb shell dumpsys meminfo $G > anh/ram.txt
 adb logcat -d > anh/logcat.txt
