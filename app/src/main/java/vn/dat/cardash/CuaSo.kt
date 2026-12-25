@@ -22,11 +22,10 @@ object CuaSo {
         ctx.packageManager.hasSystemFeature(PackageManager.FEATURE_FREEFORM_WINDOW_MANAGEMENT) ||
             Settings.Global.getInt(ctx.contentResolver, "enable_freeform_support", 0) == 1
 
-    /** [datLai] = cửa sổ đang mở phải nhận chỗ mới: Android chỉ đổi chỗ khi app được mở lại từ đầu. */
-    fun mo(ctx: Context, goi: String, khung: Rect, datLai: Boolean): Boolean {
+    /** Cửa sổ đang mở sẵn thì chỉ hiện lên lại, giữ nguyên chỗ cũ: Android 10 không cho app thường dời cửa sổ của app khác. */
+    fun mo(ctx: Context, goi: String, khung: Rect): Boolean {
         val i = CarApps.intentMo(ctx, goi) ?: return false
         i.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
-        if (datLai) i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
         val o = ActivityOptions.makeBasic()
         try { ActivityOptions::class.java.getMethod("setLaunchWindowingMode", Int::class.javaPrimitiveType).invoke(o, TU_DO) }
         catch (e: Exception) { android.util.Log.w("AutoDrive", "Không đặt được chế độ cửa sổ", e) }

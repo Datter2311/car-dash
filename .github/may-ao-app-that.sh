@@ -23,8 +23,12 @@ sleep 30; chup a1-lan-dau
 adb shell dumpsys activity activities | grep -E "Stack #|mBounds|mode=|mResumed|Hist #" | cut -c1-200 | head -40 >> anh/khoi-dong.txt
 adb shell am start -a android.settings.SETTINGS; sleep 5; chup a2-mo-app-khac
 adb shell input keyevent HOME; sleep 8; adb shell input keyevent HOME; sleep 8; chup a3-bam-home-hai-lan
-adb shell input tap 48 599; sleep 8; chup a4-doi-cho
-adb shell input tap 48 529; sleep 8; chup a5-doi-rong
+# Maps đang mở toàn màn hình từ trước, bấm Home phải về dạng cửa sổ
+adb shell am force-stop com.google.android.apps.maps; adb shell monkey -p com.google.android.apps.maps -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 6; chup a4-maps-to
+adb shell input keyevent HOME; sleep 8; chup a4b-ve-home
+# Đổi chỗ: bấm nút, đóng hai cửa sổ, chạm ô trống
+adb shell input tap 48 599; sleep 2; adb shell input tap 1246 56; sleep 3; adb shell input tap 454 56; sleep 3; chup a5-da-dong
+adb shell input tap 400 600; sleep 9; chup a5b-cho-moi
 adb shell input tap 48 669; sleep 5; chup a6-cai-dat
 adb logcat -d > anh/logcat.txt
 grep -E "FATAL|AutoDrive|START u0" anh/logcat.txt | cut -c1-260 | head -50 > anh/loi.txt; cat anh/loi.txt
