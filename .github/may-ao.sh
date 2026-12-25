@@ -28,6 +28,8 @@ adb shell input tap 1154 470; xe 85 8; chup 4-video-rong
 adb shell input tap 432 136; xe 93 8; chup 5-rong-doi-cho
 che dem; adb shell am start -W -n $G/.LauncherActivity; xe 101 12
 adb shell input tap 1115 261; xe 113 22; chup 6-video
+adb shell dumpsys media_session | grep -A14 "AutoDrive" | head -20 > anh/phien.txt
+adb shell input keyevent 87; sleep 2; adb shell input keyevent 85; sleep 1
 adb shell input tap 1218 470; xe 135 6; chup 7-video-to
 adb shell input tap 1226 632; sleep 2; adb shell input tap 732 136; xe 141 8; chup 8-vua-doi-cho
 che ngay; adb shell am start -W -n $G/.LauncherActivity; xe 60 12
@@ -35,6 +37,7 @@ adb shell input tap 665 620; sleep 4; adb shell input tap 500 82; sleep 2; adb s
 adb shell input tap 380 160; xe 82 25; chup 10-chi-duong
 adb shell input tap 1218 470; xe 107 8; chup 11-chi-duong-hep
 adb shell dumpsys input_method | grep -E "mInputShown|mServedView" | head -3 >> anh/khoi-dong.txt
+cat anh/phien.txt >> anh/khoi-dong.txt; adb logcat -d | grep 'Phím' | tail -5 >> anh/khoi-dong.txt
 adb shell dumpsys meminfo $G > anh/ram.txt
 adb logcat -d > anh/logcat.txt
 grep -E "Mbgl" anh/logcat.txt | head -14 | cut -c1-170 > anh/khoi-dong.txt.2; cat anh/khoi-dong.txt.2 >> anh/khoi-dong.txt

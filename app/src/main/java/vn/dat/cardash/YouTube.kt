@@ -81,7 +81,19 @@ class YouTube(private val ctx: Context) {
 
     private fun js(s: String) { web?.evaluateJavascript("(function(){var v=document.querySelector('video');$s})()", null) }
     fun phatDung() = js("if(v){v.paused?v.play():v.pause()}")
+    fun phat() = js("if(v)v.play()")
     fun dung() = js("if(v)v.pause()")
+
+    /** Vừa đổi cỡ khung: báo cho trang vẽ lại, và nếu video đang chạy mà bị khựng (dừng hoặc đứng hình) thì cho chạy tiếp. */
+    fun doiCo() {
+        if (!trang.dangPhat) return
+        js(
+            "if(!v)return;var k=function(){return v.getVideoPlaybackQuality?v.getVideoPlaybackQuality().totalVideoFrames:-1};" +
+                "setTimeout(function(){window.dispatchEvent(new Event('resize'));if(v.paused)v.play()},400);" +
+                "setTimeout(function(){var f=k(),t=v.currentTime;setTimeout(function(){if(v.paused)v.play();" +
+                "else if(f>=0&&k()==f&&v.currentTime>t+0.5)v.currentTime=v.currentTime+0.05},1200)},1200)",
+        )
+    }
     fun tua(ti: Float) = js("if(v&&v.duration)v.currentTime=v.duration*$ti")
     fun truoc() = js("if(v&&v.currentTime>5)v.currentTime=0;else history.back()")
     fun sau() = js(

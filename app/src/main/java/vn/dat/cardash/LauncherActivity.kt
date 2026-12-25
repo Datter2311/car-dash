@@ -108,6 +108,13 @@ class LauncherActivity : ComponentActivity() {
     /** Bấm Home khi đang ở màn chính: về bố cục hai khung. */
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); bamHome.intValue++ }
 
+    var phimVoLang: PhimVoLang? = null
+
+    override fun dispatchKeyEvent(e: android.view.KeyEvent): Boolean {
+        if (e.action == android.view.KeyEvent.ACTION_DOWN && e.repeatCount == 0) PhimVoLang.ghi(e.keyCode)
+        return phimVoLang?.phim(e) == true || super.dispatchKeyEvent(e)
+    }
+
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean { CuaSo.lucMo = 0L; return super.dispatchTouchEvent(ev) }
 
     override fun onResume() {
@@ -142,6 +149,9 @@ private fun ManHinhChinh(bamHome: Int) {
     var videoRong by remember { mutableStateOf(Prefs.videoRong(ctx)) }
     val appYt = remember(lan) { CarApps.goiYouTube(ctx) }
     var banDoPhai by remember { mutableStateOf(Prefs.banDoPhai(ctx)) }
+    val vl = remember { PhimVoLang(ctx, yt).also { (ctx as? LauncherActivity)?.phimVoLang = it } }
+    LaunchedEffect(yt.trang) { vl.capNhat(yt.trang) }
+    LaunchedEffect(che, videoRong, banDoPhai) { yt.doiCo() }
     yt.khiToanManHinh = { chiTieng = false; che = if (che == Che.VIDEO_TO) Che.THUONG else Che.VIDEO_TO }
 
     val chu = LocalLifecycleOwner.current
@@ -159,7 +169,7 @@ private fun ManHinhChinh(bamHome: Int) {
                     Toast.makeText(ctx, "Máy chưa chạy được cửa sổ, đã trả về màn chính cũ. Xem hướng dẫn trong Cài đặt.", Toast.LENGTH_LONG).show()
                     ctx.startActivity(Intent(ctx, LauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
-                Lifecycle.Event.ON_DESTROY -> yt.dongHan()
+                Lifecycle.Event.ON_DESTROY -> { vl.dong(); yt.dongHan() }
                 else -> {}
             }
         }
@@ -168,7 +178,7 @@ private fun ManHinhChinh(bamHome: Int) {
     }
     LaunchedEffect(Unit) { while (true) { delay(60_000); toi = Prefs.toi(ctx) } }
     LaunchedEffect(bamHome) { if (bamHome > 0) { che = Che.THUONG; theo = true; timDuong = false; chonO = -1; diemGiu = null; luuNoi = null } }
-    LaunchedEffect(theo) { if (!theo) { delay(20_000); theo = true } }   // kéo xem xung quanh xong tự về vị trí xe
+    LaunchedEffect(theo) { if (!theo) { delay(8_000); theo = true } }   // kéo xem xung quanh xong tự về vị trí xe
 
     // Trạng thái video, đọc mỗi giây và chỉ khi có trang YouTube đang mở
     LaunchedEffect(yt.web, che, dangMo) {
@@ -244,7 +254,7 @@ private fun ManHinhChinh(bamHome: Int) {
                         tenDuong, lan, che == Che.BAN_DO_TO, theo, hep = bdRong < 500f,
                         doiCho = { banDoPhai = !banDoPhai; Prefs.datBanDoPhai(ctx, banDoPhai) },
                         phongTo = { che = if (che == Che.BAN_DO_TO) Che.THUONG else Che.BAN_DO_TO },
-                        veXe = { theo = true },
+                        veXe = { ChumZoom.datLai(); theo = true },
                         xinQuyen = { xinViTri.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) },
                         noi = { ma -> Prefs.noi(ctx, ma)?.let { ChiDuong.di(ctx, Noi(tenNoi(ma), "", it.first, it.second)) } ?: moLuuNoi(ctx, ma) { luuNoi = it } },
                         doiNoi = { ma -> moLuuNoi(ctx, ma) { luuNoi = it } },
