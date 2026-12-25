@@ -22,12 +22,12 @@ adb shell am start -W -n $G/.LauncherActivity | tee anh/khoi-dong.txt
 xe 0 12; chup 0-dem-12-giay; xe 12 30; chup 1-dem
 che ngay
 adb shell am start -W -n $G/.LauncherActivity; xe 45 25; chup 2-ngay
-adb shell input tap 940 261; xe 70 15; chup 3-tim-video
+adb shell input tap 940 222; xe 70 15; chup 3-tim-video
 adb shell am start -n $G/.LauncherActivity; sleep 1
 adb shell input tap 1154 470; xe 85 8; chup 4-video-rong
 adb shell input tap 432 136; xe 93 8; chup 5-rong-doi-cho
 che dem; adb shell am start -W -n $G/.LauncherActivity; xe 101 12
-adb shell input tap 1115 261; xe 113 22; chup 6-video
+adb shell input tap 1120 222; xe 113 22; chup 6-video
 adb shell dumpsys media_session | grep -A14 "AutoDrive" | head -20 > anh/phien.txt
 adb shell input keyevent 87; sleep 2; adb shell input keyevent 85; sleep 1
 adb shell input tap 1218 470; xe 135 6; chup 7-video-to

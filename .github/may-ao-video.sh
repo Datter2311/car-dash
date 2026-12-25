@@ -31,10 +31,10 @@ adb install -r -g app/build/outputs/apk/debug/app-debug.apk
 adb shell "mkdir -p /data/data/$G/shared_prefs; echo '<map><string name=\"che_do\">ngay</string><string name=\"video_url\">http://localhost:8000/watch?v=mot</string><string name=\"video_ten\">Bai thu mot</string></map>' > /data/data/$G/shared_prefs/autodrive.xml; chmod 777 /data/data/$G/shared_prefs; chmod 666 /data/data/$G/shared_prefs/autodrive.xml"
 adb emu geo fix 106.7050 10.7286; adb logcat -c
 adb shell am start -W -n $G/.LauncherActivity | tee anh/khoi-dong.txt; sleep 12
-adb shell input tap 1115 261; sleep 14; chup v1-nho-a; sleep 2; chup v1-nho-b
+adb shell input tap 1120 222; sleep 14; chup v1-nho-a; sleep 2; chup v1-nho-b
 adb shell input tap 1154 470; sleep 5; chup v2-rong-a; sleep 2; chup v2-rong-b
 adb shell dumpsys media_session | grep -A14 "AutoDrive" | head -24 >> anh/khoi-dong.txt
-adb shell input tap 1140 640; sleep 5; chup v3-nho-lai-a; sleep 2; chup v3-nho-lai-b
+adb shell input tap 1109 624; sleep 5; chup v3-nho-lai-a; sleep 2; chup v3-nho-lai-b
 adb shell input keyevent 85; sleep 3; chup v4-phim-dung
 adb shell input keyevent 85; sleep 2; adb shell input keyevent 87; sleep 6; chup v5-phim-toi
 # launcher bị app khác che: phím phải đi qua MediaSession
