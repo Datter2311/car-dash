@@ -108,6 +108,8 @@ class LauncherActivity : ComponentActivity() {
     /** Bấm Home khi đang ở màn chính: về bố cục hai khung. */
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); bamHome.intValue++ }
 
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean { CuaSo.lucMo = 0L; return super.dispatchTouchEvent(ev) }
+
     override fun onResume() {
         super.onResume()
         HanhTrinhService.chay(this)
@@ -134,6 +136,7 @@ private fun ManHinhChinh(bamHome: Int) {
     var chonO by remember { mutableIntStateOf(-1) }
     var luuNoi by remember { mutableStateOf<Triple<String, Double, Double>?>(null) }
     var diemGiu by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    val appThat = remember { Prefs.appThat(ctx) && CuaSo.duoc(ctx) }
     var timDuong by remember { mutableStateOf(false) }
     val yt = remember { YouTube(ctx) }
     var videoRong by remember { mutableStateOf(Prefs.videoRong(ctx)) }
@@ -145,8 +148,17 @@ private fun ManHinhChinh(bamHome: Int) {
     DisposableEffect(chu) {
         val obs = LifecycleEventObserver { _, e ->
             when (e) {
-                Lifecycle.Event.ON_RESUME -> { toi = Prefs.toi(ctx); nha3D = Prefs.nha3D(ctx); lan++; dangMo = true }
+                Lifecycle.Event.ON_RESUME -> {
+                    // Đổi kiểu màn chính thì dựng lại từ đầu: bản đồ tạo giữa chừng có thể bị đen
+                    if (appThat != (Prefs.appThat(ctx) && CuaSo.duoc(ctx))) (ctx as? ComponentActivity)?.recreate()
+                    toi = Prefs.toi(ctx); nha3D = Prefs.nha3D(ctx); lan++; dangMo = true }
                 Lifecycle.Event.ON_PAUSE -> dangMo = false
+                Lifecycle.Event.ON_STOP -> if (appThat && CuaSo.hong()) {
+                    // Không có chốt này thì mỗi lần bấm Home lại bị app che kín, không vào được launcher để tắt
+                    CuaSo.lucMo = 0L; Prefs.datAppThat(ctx, false)
+                    Toast.makeText(ctx, "Máy chưa chạy được cửa sổ, đã trả về màn chính cũ. Xem hướng dẫn trong Cài đặt.", Toast.LENGTH_LONG).show()
+                    ctx.startActivity(Intent(ctx, LauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
                 Lifecycle.Event.ON_DESTROY -> yt.dongHan()
                 else -> {}
             }
@@ -201,6 +213,7 @@ private fun ManHinhChinh(bamHome: Int) {
             val caoDp = constraints.maxHeight / tyLe
             CompositionLocalProvider(LocalDensity provides Density(tyLe, 1f)) {
                 val c = caoDp - 24f
+                if (appThat) KhungAppThat(c, videoRong, banDoPhai, dangMo, lan, bamHome) else {
                 // Hai khung chia nhau 1172 dp sau cột app: vừa (680 | 480) hoặc video rộng (380 | 780, video đúng 16:9)
                 val khungBd = if (videoRong) 380f else 680f
                 val khungVd = 1160f - khungBd
@@ -291,7 +304,13 @@ private fun ManHinhChinh(bamHome: Int) {
                     GocBo(p.nen)
                 }
 
-                CotApp(Modifier.offset(12.dp, 12.dp).size(72.dp, c.dp), lan) { chonO = it }
+                }
+
+                CotApp(
+                    Modifier.offset(12.dp, 12.dp).size(72.dp, c.dp), lan,
+                    doiCho = if (appThat) ({ banDoPhai = !banDoPhai; Prefs.datBanDoPhai(ctx, banDoPhai); nhacDong(ctx) }) else null,
+                    doiRong = if (appThat) ({ videoRong = !videoRong; Prefs.datVideoRong(ctx, videoRong); nhacDong(ctx) }) else null,
+                ) { chonO = it }
 
                 // ---- Nhập điểm đến: chỉ lúc gõ mới to, chọn xong về đúng ô bản đồ ----
                 if (timDuong) BangTimDuong(
@@ -318,6 +337,9 @@ private fun ManHinhChinh(bamHome: Int) {
         }
     }
 }
+
+private fun nhacDong(ctx: Context) =
+    Toast.makeText(ctx, "Bấm X đóng hai cửa sổ, rồi chạm vào ô trống để mở theo chỗ mới", Toast.LENGTH_LONG).show()
 
 private fun tenNoi(ma: String) = if (ma == "nha") "Nhà" else "Công ty"
 
@@ -453,7 +475,7 @@ private fun NutNoi(hinh: ImageVector, nhan: String, bam: () -> Unit, giu: () -> 
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CotApp(modifier: Modifier, lan: Int, doiO: (Int) -> Unit) {
+private fun CotApp(modifier: Modifier, lan: Int, doiCho: (() -> Unit)?, doiRong: (() -> Unit)?, doiO: (Int) -> Unit) {
     val ctx = LocalContext.current
     val p = LocalPalette.current
     val o by produceState(List<Triple<String, String, ImageBitmap?>?>(4) { null }, lan) {
@@ -481,7 +503,9 @@ private fun CotApp(modifier: Modifier, lan: Int, doiO: (Int) -> Unit) {
             }
         }
         Spacer(Modifier.weight(1f))
-        Nut(HinhVe.tiaSet, "Dọn RAM") {
+        if (doiRong != null) Nut(HinhVe.videoRong, "Đổi độ rộng hai app", onClick = doiRong)
+        if (doiCho != null) Nut(HinhVe.doiCho, "Đổi chỗ hai app", onClick = doiCho)
+        else Nut(HinhVe.tiaSet, "Dọn RAM") {
             Toast.makeText(ctx, "Đang dọn", Toast.LENGTH_SHORT).show()
             val app = ctx.applicationContext
             Thread {
