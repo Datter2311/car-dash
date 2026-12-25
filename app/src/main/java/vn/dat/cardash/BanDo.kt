@@ -44,6 +44,7 @@ import java.net.InetAddress
 import java.util.concurrent.TimeUnit
 
 private const val DEM_TOI_DA = 200L * 1024 * 1024   // 200 MB bản đồ đã xem, dùng lại khi mất mạng
+const val KHONG_TEN = "Đường chưa có tên"
 private const val KHUNG_HINH = 30                    // đủ mượt cho bản đồ, nhường GPU cho video
 
 /**
@@ -168,13 +169,15 @@ fun BanDo(
     LaunchedEffect(map, kieu, hien) {
         val m = map ?: return@LaunchedEffect
         if (kieu == null || !hien) return@LaunchedEffect
+        var hut = 0
         while (true) {
             HanhTrinh.viTri?.let { l ->
                 val c = m.projection.toScreenLocation(LatLng(l.latitude, l.longitude))
                 val r = 14f * tyLe
                 val ten = m.queryRenderedFeatures(RectF(c.x - r, c.y - r, c.x + r, c.y + r), "duong_cham")
                     .firstNotNullOfOrNull { f -> if (f.hasNonNullValueForProperty("name")) f.getStringProperty("name") else null }
-                if (ten != null) tenDuong(ten)
+                // Ba lần liền không thấy tên thì bỏ tên cũ, khỏi hiện nhầm đường vừa đi qua
+                if (ten != null) { hut = 0; tenDuong(ten) } else if (++hut == 3) tenDuong(KHONG_TEN)
             }
             delay(3000)
         }
