@@ -11,6 +11,12 @@ import android.provider.Settings
 object CuaSo {
     private const val TU_DO = 5   // WindowConfiguration.WINDOWING_MODE_FREEFORM
 
+    /** Lúc launcher vừa tự mở cửa sổ; về 0 khi người dùng chạm vào launcher. */
+    @Volatile var lucMo = 0L
+
+    /** Launcher vừa mở cửa sổ mà đã bị che kín: máy mở toàn màn hình, tức là chế độ cửa sổ chưa chạy. */
+    fun hong(): Boolean = lucMo > 0 && android.os.SystemClock.elapsedRealtime() - lucMo < 4000
+
     /** Máy đã bật "cửa sổ dạng tự do" trong Tùy chọn nhà phát triển (và đã khởi động lại) chưa. */
     fun duoc(ctx: Context): Boolean =
         ctx.packageManager.hasSystemFeature(PackageManager.FEATURE_FREEFORM_WINDOW_MANAGEMENT) ||
@@ -23,6 +29,7 @@ object CuaSo {
         try { ActivityOptions::class.java.getMethod("setLaunchWindowingMode", Int::class.javaPrimitiveType).invoke(o, TU_DO) }
         catch (e: Exception) { android.util.Log.w("AutoDrive", "Không đặt được chế độ cửa sổ", e) }
         o.launchBounds = khung
+        lucMo = android.os.SystemClock.elapsedRealtime()
         return try { ctx.startActivity(i, o.toBundle()); true } catch (e: Exception) { android.util.Log.w("AutoDrive", "Không mở được $goi", e); false }
     }
 }

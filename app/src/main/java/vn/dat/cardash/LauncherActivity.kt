@@ -108,6 +108,8 @@ class LauncherActivity : ComponentActivity() {
     /** Bấm Home khi đang ở màn chính: về bố cục hai khung. */
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); bamHome.intValue++ }
 
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean { CuaSo.lucMo = 0L; return super.dispatchTouchEvent(ev) }
+
     override fun onResume() {
         super.onResume()
         HanhTrinhService.chay(this)
@@ -148,6 +150,12 @@ private fun ManHinhChinh(bamHome: Int) {
             when (e) {
                 Lifecycle.Event.ON_RESUME -> { toi = Prefs.toi(ctx); appThat = Prefs.appThat(ctx) && CuaSo.duoc(ctx); nha3D = Prefs.nha3D(ctx); lan++; dangMo = true }
                 Lifecycle.Event.ON_PAUSE -> dangMo = false
+                Lifecycle.Event.ON_STOP -> if (appThat && CuaSo.hong()) {
+                    // Không có chốt này thì mỗi lần bấm Home lại bị app che kín, không vào được launcher để tắt
+                    CuaSo.lucMo = 0L; appThat = false; Prefs.datAppThat(ctx, false)
+                    Toast.makeText(ctx, "Máy chưa chạy được cửa sổ, đã trả về màn chính cũ. Xem hướng dẫn trong Cài đặt.", Toast.LENGTH_LONG).show()
+                    ctx.startActivity(Intent(ctx, LauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
                 Lifecycle.Event.ON_DESTROY -> yt.dongHan()
                 else -> {}
             }
@@ -202,7 +210,7 @@ private fun ManHinhChinh(bamHome: Int) {
             val caoDp = constraints.maxHeight / tyLe
             CompositionLocalProvider(LocalDensity provides Density(tyLe, 1f)) {
                 val c = caoDp - 24f
-                if (appThat) KhungAppThat(c, videoRong, banDoPhai, dangMo, lan) else {
+                if (appThat) KhungAppThat(c, videoRong, banDoPhai, dangMo, lan, bamHome) else {
                 // Hai khung chia nhau 1172 dp sau cột app: vừa (680 | 480) hoặc video rộng (380 | 780, video đúng 16:9)
                 val khungBd = if (videoRong) 380f else 680f
                 val khungVd = 1160f - khungBd

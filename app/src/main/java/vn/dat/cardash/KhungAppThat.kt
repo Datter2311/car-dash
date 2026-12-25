@@ -30,7 +30,7 @@ import vn.dat.cardash.ui.kinh
 
 /** Màn chính bằng app thật: app bản đồ một dải dọc, app YouTube phần rộng. Về Home là hai cửa sổ hiện lại đúng chỗ. */
 @Composable
-fun KhungAppThat(c: Float, rong: Boolean, banDoPhai: Boolean, dangMo: Boolean, lan: Int) {
+fun KhungAppThat(c: Float, rong: Boolean, banDoPhai: Boolean, dangMo: Boolean, lan: Int, bamHome: Int) {
     val ctx = LocalContext.current
     val view = LocalView.current
     val tyLe = LocalDensity.current.density
@@ -47,7 +47,7 @@ fun KhungAppThat(c: Float, rong: Boolean, banDoPhai: Boolean, dangMo: Boolean, l
         return Rect((g[0] + x * tyLe).toInt(), (g[1] + 12 * tyLe).toInt(), (g[0] + (x + r) * tyLe).toInt(), (g[1] + (12 + c) * tyLe).toInt())
     }
     // Đợi một nhịp: nếu anh vừa chạm để mở app khác thì launcher đã tạm dừng và lần mở lại này bị hủy
-    LaunchedEffect(dangMo, lan, bdRong, banDoPhai, moLai, c) {
+    LaunchedEffect(dangMo, lan, bamHome, bdRong, banDoPhai, moLai, c) {
         if (!dangMo) return@LaunchedEffect
         delay(500)
         if (bd != null) CuaSo.mo(ctx, bd, khung(bdX, bdRong))

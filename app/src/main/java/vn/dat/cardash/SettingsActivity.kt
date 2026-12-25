@@ -61,6 +61,8 @@ private fun ManHinh() {
         val p = LocalPalette.current
         var cheDo by remember { mutableStateOf(Prefs.cheDo(ctx)) }
         var tuDon by remember { mutableStateOf(Prefs.tuDonRam(ctx)) }
+        var appThat by remember { mutableStateOf(Prefs.appThat(ctx) && CuaSo.duoc(ctx)) }
+        var canBat by remember { mutableStateOf(false) }
         var giong by remember { mutableStateOf(Prefs.giongNoi(ctx)) }
         var nha3D by remember { mutableStateOf(Prefs.nha3D(ctx)) }
         var chiaDoi by remember { mutableStateOf(Prefs.danDuongChiaDoi(ctx)) }
@@ -86,6 +88,27 @@ private fun ManHinh() {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (v in listOf("auto" to "Tự động", "dem" to "Ban đêm", "ngay" to "Ban ngày")) {
                     ChonNho(v.second, cheDo == v.first) { cheDo = v.first; Prefs.datCheDo(ctx, v.first); toi = Prefs.toi(ctx) }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+
+            Nhan("Màn hình chính hiện gì")
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ChonNho("Bản đồ và video của AutoDrive", !appThat) { appThat = false; Prefs.datAppThat(ctx, false) }
+                ChonNho("App bản đồ thật và app YouTube thật", appThat) {
+                    if (CuaSo.duoc(ctx)) { appThat = true; Prefs.datAppThat(ctx, true); Prefs.datVideoRong(ctx, true) } else canBat = true
+                }
+            }
+            if (canBat) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    "Cần bật một lần trong Tùy chọn nhà phát triển, gần cuối trang:\n1. Bật cửa sổ dạng tự do (Enable freeform windows)\n2. Buộc các hoạt động có thể thay đổi kích thước (Force activities to be resizable)\nSau đó khởi động lại màn hình rồi quay lại đây chọn.",
+                    color = p.chu, fontSize = 16.sp, lineHeight = 24.sp,
+                )
+                Spacer(Modifier.height(10.dp))
+                NutLon("Mở Tùy chọn nhà phát triển", p.xanh, p.trenXanh) {
+                    try { ctx.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) }
+                    catch (_: Exception) { ctx.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)) }
                 }
             }
             Spacer(Modifier.height(16.dp))
