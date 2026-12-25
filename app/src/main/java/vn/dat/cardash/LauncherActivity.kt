@@ -219,13 +219,13 @@ private fun ManHinhChinh(bamHome: Int) {
                         khiKeo = { theo = false }, khiGiu = { a, b -> diemGiu = a to b }, khiCoTenDuong = { tenDuong = it },
                     )
                     GocBo(p.nen)
-                    if (theo && HanhTrinh.viTri != null) {
+                    if (theo && HanhTrinh.viTri != null && che != Che.VIDEO_TO) {
                         Box(Modifier.offset((bdRong / 2 - 38).dp, (xeY - 38).dp).size(76.dp).clip(CircleShape).background(p.xanh.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
                             Icon(HinhVe.xe, null, tint = Color.White, modifier = Modifier.size(52.dp))
                             Icon(HinhVe.xe, null, tint = p.xanh, modifier = Modifier.size(40.dp))
                         }
                     }
-                    LopBanDo(
+                    if (che != Che.VIDEO_TO) LopBanDo(
                         tenDuong, lan, che == Che.BAN_DO_TO, theo, hep = bdRong < 500f,
                         doiCho = { banDoPhai = !banDoPhai; Prefs.datBanDoPhai(ctx, banDoPhai) },
                         phongTo = { che = if (che == Che.BAN_DO_TO) Che.THUONG else Che.BAN_DO_TO },
