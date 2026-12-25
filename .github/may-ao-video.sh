@@ -5,7 +5,7 @@ which ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
 ffmpeg -loglevel error -y -f lavfi -i testsrc=size=1280x720:rate=30 -f lavfi -i sine=frequency=300 -t 90 -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -movflags +faststart web/v.mp4
 cat > web/s.py <<'PY'
 import http.server,re,os
-P=b"""<!doctype html><html><head><title>Bai thu %s - YouTube</title></head><body><div id=player-container-id><div id=player><div class=html5-video-container><video autoplay playsinline src=/v.mp4 style="width:480px;height:270px"></video></div></div></div><p>phan con lai</p><a href="/watch?v=hai">hai</a><a href="/watch?v=ba">ba</a></body></html>"""
+P=b"""<!doctype html><html><head><title>Bai thu %s - YouTube</title></head><body><div id=player-container-id><div id=player><div class=html5-video-container><video autoplay playsinline src=/v.mp4 style="width:480px;height:270px"></video></div></div></div><p>phan con lai</p><script>addEventListener("click",e=>{document.title="Cham "+e.clientX+","+e.clientY+" trang "+innerWidth+"x"+innerHeight+" - YouTube"})</script><a href="/watch?v=hai">hai</a><a href="/watch?v=ba">ba</a></body></html>"""
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version="HTTP/1.1"
     def log_message(s,*a): pass
@@ -25,13 +25,14 @@ python3 web/s.py >/dev/null 2>&1 </dev/null &
 MAY=$!; trap "kill $MAY" EXIT
 chup() { adb exec-out screencap -p > "anh/$1.png"; }
 adb root; sleep 3; adb reverse tcp:8000 tcp:8000
-adb shell wm density 160; adb shell wm size 1280x680
+adb shell wm density 240; adb shell wm size 1280x680
 adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null
 adb install -r -g app/build/outputs/apk/debug/app-debug.apk
 adb shell "mkdir -p /data/data/$G/shared_prefs; echo '<map><string name=\"che_do\">ngay</string><string name=\"video_url\">http://localhost:8000/watch?v=mot</string><string name=\"video_ten\">Bai thu mot</string></map>' > /data/data/$G/shared_prefs/autodrive.xml; chmod 777 /data/data/$G/shared_prefs; chmod 666 /data/data/$G/shared_prefs/autodrive.xml"
 adb emu geo fix 106.7050 10.7286; adb logcat -c
 adb shell am start -W -n $G/.LauncherActivity | tee anh/khoi-dong.txt; sleep 12
 adb shell input tap 1120 222; sleep 14; chup v1-nho-a; sleep 2; chup v1-nho-b
+adb shell input tap 1028 279; sleep 3; chup v1c-cham-giua
 adb shell input tap 1154 470; sleep 5; chup v2-rong-a; sleep 2; chup v2-rong-b
 adb shell dumpsys media_session | grep -A14 "AutoDrive" | head -24 >> anh/khoi-dong.txt
 adb shell input tap 1109 624; sleep 5; chup v3-nho-lai-a; sleep 2; chup v3-nho-lai-b
