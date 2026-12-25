@@ -139,6 +139,25 @@ fun BanDo(
         if (diem.size > 1) s.getSourceAs<GeoJsonSource>("vet")?.setGeoJson(LineString.fromLngLats(diem))
     }
 
+    // Tuyến chỉ đường: vẽ phần còn lại, bắt đầu từ xe
+    val tuyen = ChiDuong.tuyen
+    val dich = ChiDuong.dich
+    LaunchedEffect(tuyen, dich, viTri, kieu, hien) {
+        val s = kieu ?: return@LaunchedEffect
+        if (!hien || !s.isFullyLoaded) return@LaunchedEffect
+        val rong0 = FeatureCollection.fromFeatures(emptyList<Feature>())
+        val nguon = s.getSourceAs<GeoJsonSource>("tuyen")
+        if (tuyen == null) nguon?.setGeoJson(rong0)
+        else {
+            val tu = (ChiDuong.viTriTuyen + 1).coerceAtMost(tuyen.lon.size - 1)
+            val ds = ArrayList<Point>(tuyen.lon.size - tu + 1)
+            viTri?.let { ds.add(Point.fromLngLat(it.longitude, it.latitude)) }
+            for (i in tu until tuyen.lon.size) ds.add(Point.fromLngLat(tuyen.lon[i], tuyen.lat[i]))
+            if (ds.size > 1) nguon?.setGeoJson(LineString.fromLngLats(ds))
+        }
+        s.getSourceAs<GeoJsonSource>("dich")?.let { if (dich == null) it.setGeoJson(rong0) else it.setGeoJson(Point.fromLngLat(dich.lon, dich.lat)) }
+    }
+
     // Nới bộ nhớ đệm sau khi bản đồ đã hiện, vì việc này chiếm luồng tải dữ liệu
     LaunchedEffect(Unit) {
         delay(60_000)
@@ -163,7 +182,7 @@ fun BanDo(
 }
 
 /** Mạng cho bản đồ: thử IPv4 trước, vì mạng có IPv6 chập chờn làm lần tải đầu phải chờ hết giờ từng địa chỉ. */
-private object MangBanDo {
+internal object MangBanDo {
     val khach: OkHttpClient = OkHttpClient.Builder()
         .dns(object : Dns {
             override fun lookup(hostname: String): List<InetAddress> = Dns.SYSTEM.lookup(hostname).sortedBy { it !is Inet4Address }
@@ -220,6 +239,8 @@ object KieuBanDo {
         "sources":{
           "omt":{"type":"vector","url":"https://tiles.openfreemap.org/planet"},
           "vet":{"type":"geojson","data":{"type":"FeatureCollection","features":[]}},
+          "tuyen":{"type":"geojson","data":{"type":"FeatureCollection","features":[]}},
+          "dich":{"type":"geojson","data":{"type":"FeatureCollection","features":[]}},
           "xe":{"type":"geojson","data":{"type":"FeatureCollection","features":[]}}},
         "layers":[
         {"id":"dat","type":"background","paint":{"background-color":"$dat"}},
@@ -230,7 +251,8 @@ object KieuBanDo {
         ${net("duong_nho", "\"minor\",\"service\",\"track\"", duong, 1.5, 14.0, 13)},
         ${net("duong_vua", "\"secondary\",\"tertiary\"", duong, 4.0, 24.0, 10)},
         ${net("duong_lon", "\"primary\",\"trunk\",\"motorway\"", duongLon, 5.0, 32.0, 6)},
-        {"id":"vet","type":"line","source":"vet","layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"$xanh","line-width":8,"line-opacity":0.85}},
+        {"id":"vet","type":"line","source":"vet","layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"$chu","line-width":7,"line-opacity":0.35}},
+        {"id":"tuyen","type":"line","source":"tuyen","layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"$xanh","line-width":["interpolate",["linear"],["zoom"],12,6,17,14],"line-opacity":0.9}},
         {"id":"duong_cham","type":"line","source":"omt","source-layer":"transportation_name","minzoom":14,"paint":{"line-color":"$dat","line-width":10,"line-opacity":0.01}},
         $lopNha,
         {"id":"ten_duong","type":"symbol","source":"omt","source-layer":"transportation_name","minzoom":13,
@@ -240,6 +262,7 @@ object KieuBanDo {
          "filter":["match",["get","class"],["city","town","village","suburb","quarter"],true,false],
          "layout":{"text-field":$ten,"text-font":["Noto Sans Regular"],"text-size":15},
          "paint":{"text-color":"$chu","text-halo-color":"$vienChu","text-halo-width":2}},
+        {"id":"dich","type":"circle","source":"dich","paint":{"circle-radius":11,"circle-color":"#f0503c","circle-stroke-color":"#ffffff","circle-stroke-width":4}},
         {"id":"xe","type":"symbol","source":"xe","layout":{"icon-image":"xe","icon-rotate":["get","huong"],"icon-rotation-alignment":"map","icon-allow-overlap":true,"icon-ignore-placement":true}}
         ]}"""
     }

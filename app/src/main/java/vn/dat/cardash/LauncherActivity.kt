@@ -134,6 +134,7 @@ private fun ManHinhChinh(bamHome: Int) {
     var chonO by remember { mutableIntStateOf(-1) }
     var luuNoi by remember { mutableStateOf<Triple<String, Double, Double>?>(null) }
     var diemGiu by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    var timDuong by remember { mutableStateOf(false) }
     val yt = remember { YouTube(ctx) }
     var videoRong by remember { mutableStateOf(Prefs.videoRong(ctx)) }
     val appYt = remember(lan) { CarApps.goiYouTube(ctx) }
@@ -154,7 +155,7 @@ private fun ManHinhChinh(bamHome: Int) {
         onDispose { chu.lifecycle.removeObserver(obs) }
     }
     LaunchedEffect(Unit) { while (true) { delay(60_000); toi = Prefs.toi(ctx) } }
-    LaunchedEffect(bamHome) { if (bamHome > 0) { che = Che.THUONG; theo = true; chonO = -1; diemGiu = null; luuNoi = null } }
+    LaunchedEffect(bamHome) { if (bamHome > 0) { che = Che.THUONG; theo = true; timDuong = false; chonO = -1; diemGiu = null; luuNoi = null } }
     LaunchedEffect(theo) { if (!theo) { delay(20_000); theo = true } }   // kéo xem xung quanh xong tự về vị trí xe
 
     // Trạng thái video, đọc mỗi giây và chỉ khi có trang YouTube đang mở
@@ -181,14 +182,15 @@ private fun ManHinhChinh(bamHome: Int) {
     BackHandler {
         when {
             chonO >= 0 || diemGiu != null || luuNoi != null -> { chonO = -1; diemGiu = null; luuNoi = null }
+            timDuong -> timDuong = false
             che == Che.TIM_VIDEO && yt.web?.canGoBack() == true -> yt.web?.goBack()
             else -> che = Che.THUONG
         }
     }
 
-    fun diToi(den: Pair<Double, Double>?) {
+    fun moAppNgoai() {
         yt.dung()
-        if (!CarApps.danDuong(ctx, den)) Toast.makeText(ctx, "Chưa cài Vietmap hoặc Google Maps", Toast.LENGTH_LONG).show()
+        if (!CarApps.danDuong(ctx, ChiDuong.dich?.let { it.lat to it.lon })) Toast.makeText(ctx, "Chưa cài Vietmap hoặc Google Maps", Toast.LENGTH_LONG).show()
     }
 
     CarTheme(toi) {
@@ -231,9 +233,9 @@ private fun ManHinhChinh(bamHome: Int) {
                         phongTo = { che = if (che == Che.BAN_DO_TO) Che.THUONG else Che.BAN_DO_TO },
                         veXe = { theo = true },
                         xinQuyen = { xinViTri.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) },
-                        noi = { ma -> Prefs.noi(ctx, ma)?.let { diToi(it) } ?: moLuuNoi(ctx, ma) { luuNoi = it } },
+                        noi = { ma -> Prefs.noi(ctx, ma)?.let { ChiDuong.di(ctx, Noi(tenNoi(ma), "", it.first, it.second)) } ?: moLuuNoi(ctx, ma) { luuNoi = it } },
                         doiNoi = { ma -> moLuuNoi(ctx, ma) { luuNoi = it } },
-                        danDuong = { diToi(null) },
+                        danDuong = { if (ChiDuong.dich != null) ChiDuong.dung() else timDuong = true },
                     )
                 }
 
@@ -291,11 +293,18 @@ private fun ManHinhChinh(bamHome: Int) {
 
                 CotApp(Modifier.offset(12.dp, 12.dp).size(72.dp, c.dp), lan) { chonO = it }
 
+                // ---- Nhập điểm đến: chỉ lúc gõ mới to, chọn xong về đúng ô bản đồ ----
+                if (timDuong) BangTimDuong(
+                    Modifier.offset(96.dp, 12.dp).size(1172.dp, c.dp), dong = { timDuong = false },
+                    chon = { timDuong = false; che = Che.THUONG; theo = true; ChiDuong.di(ctx, it) },
+                    moAppNgoai = { timDuong = false; moAppNgoai() },
+                )
+
                 // ---- Hộp nổi ----
                 if (chonO >= 0) HopChonApp(chonO, dong = { chonO = -1; lan++ })
                 diemGiu?.let { d ->
                     HopChon("Điểm vừa chọn trên bản đồ", { diemGiu = null }, listOf(
-                        "Đi tới đây" to { diemGiu = null; diToi(d) },
+                        "Đi tới đây" to { diemGiu = null; ChiDuong.di(ctx, Noi("Điểm trên bản đồ", "", d.first, d.second)) },
                         "Lưu làm Nhà" to { Prefs.datNoi(ctx, "nha", d.first, d.second); diemGiu = null },
                         "Lưu làm Công ty" to { Prefs.datNoi(ctx, "cong_ty", d.first, d.second); diemGiu = null },
                     ))
@@ -358,7 +367,9 @@ private fun LopBanDo(
     val coGps = HanhTrinh.viTri != null && bayGio - HanhTrinh.lucNhan < 8000
 
     Box(Modifier.fillMaxSize()) {
-        Column(
+        val dich = ChiDuong.dich
+        if (dich != null) BangRe(Modifier.align(Alignment.TopStart).padding(16.dp), dich, hep)
+        else Column(
             Modifier.align(Alignment.TopStart).padding(16.dp).kinh(p, 22.dp)
                 .clickable(enabled = !coQuyen) { xinQuyen() }.padding(horizontal = 20.dp, vertical = 12.dp),
         ) {
@@ -380,8 +391,10 @@ private fun LopBanDo(
             Text("km/h", color = p.chuMo, fontSize = 17.sp, modifier = Modifier.padding(start = 8.dp, top = if (hep) 14.dp else 20.dp))
             if (!hep) Box(Modifier.padding(horizontal = 20.dp).size(1.dp, 48.dp).background(p.vienKinh))
             if (!hep) Column {
-                Text(HanhTrinh.thoiGian(), color = p.chu, fontSize = 17.sp, lineHeight = 25.sp)
-                Text(HanhTrinh.quangDuong(), color = p.chuMo, fontSize = 17.sp, lineHeight = 25.sp)
+                // Đang chỉ đường thì hiện phần còn lại, không thì hiện chuyến đang chạy
+                val di = ChiDuong.tuyen != null
+                Text(if (di) "Còn ${phutGio(ChiDuong.conGiay)}" else HanhTrinh.thoiGian(), color = p.chu, fontSize = 17.sp, lineHeight = 25.sp)
+                Text(if (di) ChiDuong.ghiMet(ChiDuong.con) else HanhTrinh.quangDuong(), color = p.chuMo, fontSize = 17.sp, lineHeight = 25.sp)
             }
         }
 
@@ -392,14 +405,38 @@ private fun LopBanDo(
                 NutNoi(HinhVe.congTy, "Đi tới Công ty, giữ để đổi", { noi("cong_ty") }, { doiNoi("cong_ty") })
             }
             Row(
-                Modifier.height(64.dp).clip(RoundedCornerShape(24.dp)).background(p.xanh).clickable { danDuong() }.padding(horizontal = if (hep) 18.dp else 26.dp),
+                Modifier.height(64.dp).clip(RoundedCornerShape(24.dp)).background(if (dich != null) p.chu else p.xanh).clickable { danDuong() }.padding(horizontal = if (hep) 18.dp else 26.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(HinhVe.danDuong, null, tint = p.trenXanh, modifier = Modifier.size(26.dp))
-                Text("Dẫn đường", color = p.trenXanh, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 12.dp))
+                Icon(if (dich != null) HinhVe.dong else HinhVe.danDuong, null, tint = if (dich != null) p.dao else p.trenXanh, modifier = Modifier.size(26.dp))
+                Text(if (dich != null) "Dừng" else "Dẫn đường", color = if (dich != null) p.dao else p.trenXanh, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 12.dp))
             }
         }
         Text("© OpenMapTiles © OpenStreetMap", color = p.chuMo, fontSize = 10.sp, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp))
+    }
+}
+
+private fun phutGio(giay: Float): String {
+    val m = (giay / 60).toInt().coerceAtLeast(1)
+    return if (m < 60) "$m phút" else "${m / 60} giờ %02d".format(m % 60)
+}
+
+/** Băng báo rẽ: mũi tên to, còn bao xa, rẽ vào đường nào. Chạm vào loa để tắt / bật giọng đọc. */
+@Composable
+private fun BangRe(modifier: Modifier, dich: Noi, hep: Boolean) {
+    val ctx = LocalContext.current
+    val p = LocalPalette.current
+    var giong by remember { mutableStateOf(Prefs.giongNoi(ctx)) }
+    val b = ChiDuong.ke
+    Row(modifier.width(if (hep) 280.dp else 560.dp).kinh(p, 22.dp).padding(start = 16.dp, top = 10.dp, bottom = 10.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (b != null) Icon(HinhVe.re(b.huong), null, tint = p.xanh, modifier = Modifier.size(if (hep) 44.dp else 56.dp))
+        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+            Text(if (b != null) ChiDuong.ghiMet(ChiDuong.toiKe) else "Đang tính đường", color = p.chu, fontSize = if (b != null) 28.sp else 20.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            val dong2 = when { b != null -> b.cau.replaceFirstChar { it.uppercase() }; ChiDuong.baoLoi.isNotBlank() -> ChiDuong.baoLoi; else -> dich.ten }
+            Text(dong2, color = p.chuMo, fontSize = if (hep) 16.sp else 18.sp, lineHeight = 23.sp, maxLines = if (hep) 2 else 1, overflow = TextOverflow.Ellipsis)
+            if (hep && ChiDuong.tuyen != null) Text("Còn ${phutGio(ChiDuong.conGiay)}, ${ChiDuong.ghiMet(ChiDuong.con)}", color = p.chu, fontSize = 15.sp, lineHeight = 22.sp, maxLines = 1)
+        }
+        Nut(if (giong) HinhVe.loa else HinhVe.loaTat, if (giong) "Tắt giọng đọc" else "Bật giọng đọc", 48.dp, 16.dp, hinhCo = 22.dp) { giong = !giong; Prefs.datGiongNoi(ctx, giong) }
     }
 }
 

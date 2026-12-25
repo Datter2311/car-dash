@@ -30,6 +30,10 @@ che dem; adb shell am start -W -n $G/.LauncherActivity; xe 101 12
 adb shell input tap 1115 261; xe 113 22; chup 6-video
 adb shell input tap 1218 470; xe 135 6; chup 7-video-to
 adb shell input tap 1226 632; sleep 2; adb shell input tap 732 136; xe 141 8; chup 8-vua-doi-cho
+che ngay; adb shell am start -W -n $G/.LauncherActivity; xe 60 12
+adb shell input tap 665 620; sleep 2; adb shell input text "Ben%sThanh"; xe 72 8; chup 9-tim-duong
+adb shell input keyevent BACK; sleep 1; adb shell input tap 380 160; xe 80 22; chup 10-chi-duong
+adb shell input tap 1154 470; xe 102 8; chup 11-chi-duong-hep
 adb shell dumpsys meminfo $G > anh/ram.txt
 adb logcat -d > anh/logcat.txt
 grep -E "Mbgl" anh/logcat.txt | head -14 | cut -c1-170 > anh/khoi-dong.txt.2; cat anh/khoi-dong.txt.2 >> anh/khoi-dong.txt

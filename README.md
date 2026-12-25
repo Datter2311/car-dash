@@ -7,13 +7,13 @@ Launcher Android cho màn hình ICAR Elliview (UIS7862, Android 10, 1280×720, R
 - **Trái:** cột mỏng gồm tất cả app, 4 ô app (nhấn giữ để đổi), dọn RAM, cài đặt.
 - **Giữa:** bản đồ OpenStreetMap chạy theo xe, tên đường, phường, tốc độ GPS, thời gian và quãng đường của chuyến. Nhấn giữ một điểm để đi tới đó hoặc lưu làm Nhà / Công ty.
 - **Phải:** giờ, âm lịch, thời tiết; YouTube; bộ nút điều khiển dùng chung cho YouTube và app nhạc.
-- **Dẫn đường** mở Vietmap / Google Maps toàn màn hình, hoặc nửa màn cạnh app YouTube (chọn trong Cài đặt).
+- **Dẫn đường** mở bảng nhập điểm đến; chọn xong thì chỉ đường ngay trong ô bản đồ, có giọng đọc nếu máy có giọng Việt. Từ bảng này cũng mở được Vietmap / Google Maps.
 
-Bản đồ nền không chỉ từng ngã rẽ và không báo tốc độ giới hạn.
+Chỉ đường dùng dữ liệu OpenStreetMap: không có kẹt xe, không báo tốc độ giới hạn, số nhà ở Việt Nam còn thiếu nhiều.
 
 ## Dữ liệu gửi ra ngoài
 
-Bản đồ: OpenFreeMap. Tên phường: Nominatim (OpenStreetMap), hỏi khi xe đi quá 700 m. Thời tiết: Open-Meteo. Cả ba đều nhận vị trí gần đúng hoặc tọa độ xe, không kèm tài khoản.
+Bản đồ: OpenFreeMap. Tên phường: Nominatim (OpenStreetMap), hỏi khi xe đi quá 700 m. Tìm địa điểm: Photon. Tính tuyến: OSRM (FOSSGIS, dự phòng project-osrm.org), nhận vị trí xe và điểm đến. Thời tiết: Open-Meteo. Các dịch vụ này nhận vị trí gần đúng hoặc tọa độ xe, không kèm tài khoản.
 
 ## Tải thẳng lên màn hình xe (màn có mạng)
 

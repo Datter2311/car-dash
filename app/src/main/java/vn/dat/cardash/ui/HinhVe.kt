@@ -39,6 +39,27 @@ object HinhVe {
     val videoVua = net("video_vua", "M3 5h18v14H3zM14 5v14M11 12H6M8 10l-2 2l2 2")
     val doiCho = net("doi_cho", "M8 4L4 8l4 4M4 8h16M16 12l4 4l-4 4M20 16H4")
     val taiKhoan = net("tai_khoan", "M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 20.500a8 7 0 0 1 16 0")
+    val loa = net("loa", "M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11")
+    val loaTat = net("loa_tat", "M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4")
+
+    fun re(h: vn.dat.cardash.Huong): ImageVector = when (h) {
+        vn.dat.cardash.Huong.THANG -> thang
+        vn.dat.cardash.Huong.TRAI -> trai
+        vn.dat.cardash.Huong.PHAI -> phai
+        vn.dat.cardash.Huong.CHECH_TRAI -> chechTrai
+        vn.dat.cardash.Huong.CHECH_PHAI -> chechPhai
+        vn.dat.cardash.Huong.QUAY_DAU -> quayDau
+        vn.dat.cardash.Huong.VONG_XUYEN -> vongXuyen
+        vn.dat.cardash.Huong.TOI_NOI -> dich
+    }
+    private val thang = net("thang", "M12 20V4M6 10l6 -6l6 6", 2.6f)
+    private val phai = net("phai", "M6 20v-7a4 4 0 0 1 4 -4h9M14 4l5 5l-5 5", 2.6f)
+    private val trai = net("trai", "M18 20v-7a4 4 0 0 0 -4 -4H5M10 4l-5 5l5 5", 2.6f)
+    private val chechPhai = net("chech_phai", "M8 20v-7l9 -8M10 5h7v7", 2.6f)
+    private val chechTrai = net("chech_trai", "M16 20v-7l-9 -8M14 5H7v7", 2.6f)
+    private val quayDau = net("quay_dau", "M17 20V9a5 5 0 0 0 -10 0v9M3 14l4 4l4 -4", 2.6f)
+    private val vongXuyen = net("vong_xuyen", "M11 21v-5M6.500 11.500a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0M14.500 8l5 -5M15 3h4.500v4.500", 2.2f)
+    private val dich = net("dich", "M12 21c-4 -4.500 -7 -8 -7 -11.500a7 7 0 0 1 14 0c0 3.500 -3 7 -7 11.500zM9.500 9.500a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0 -5 0", 2.2f)
     val timKiem = net("tim_kiem", "M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M16 16l4.500 4.500")
     val dong = net("dong", "M6 6l12 12M18 6L6 18")
     val quayLai = net("quay_lai", "M15 5l-7 7l7 7")

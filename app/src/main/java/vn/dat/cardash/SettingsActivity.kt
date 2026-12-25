@@ -61,6 +61,7 @@ private fun ManHinh() {
         val p = LocalPalette.current
         var cheDo by remember { mutableStateOf(Prefs.cheDo(ctx)) }
         var tuDon by remember { mutableStateOf(Prefs.tuDonRam(ctx)) }
+        var giong by remember { mutableStateOf(Prefs.giongNoi(ctx)) }
         var nha3D by remember { mutableStateOf(Prefs.nha3D(ctx)) }
         var chiaDoi by remember { mutableStateOf(Prefs.danDuongChiaDoi(ctx)) }
         var appDan by remember { mutableStateOf(CarApps.goiBanDo(ctx)) }
@@ -90,6 +91,10 @@ private fun ManHinh() {
             Spacer(Modifier.height(16.dp))
 
             Nhan("Màn hình chính")
+            NutLon(if (giong) "Giọng đọc chỉ đường: BẬT" else "Giọng đọc chỉ đường: TẮT", p.the2, p.chu) {
+                giong = !giong; Prefs.datGiongNoi(ctx, giong)
+            }
+            Spacer(Modifier.height(10.dp))
             NutLon(if (nha3D) "Nhà 3D trên bản đồ: BẬT (tắt nếu thấy giật)" else "Nhà 3D trên bản đồ: TẮT", p.the2, p.chu) {
                 nha3D = !nha3D; Prefs.datNha3D(ctx, nha3D)
             }
@@ -102,14 +107,14 @@ private fun ManHinh() {
             }
             Spacer(Modifier.height(16.dp))
 
-            Nhan("Nút Dẫn đường mở app nào")
+            Nhan("App dẫn đường ngoài (mở từ bảng nhập điểm đến)")
             if (dsDan.isEmpty()) Text("Chưa cài Vietmap hoặc Google Maps", color = p.chuMo, fontSize = 15.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (a in dsDan) ChonNho(a.ten, appDan == a.goi) { appDan = a.goi; Prefs.datAppDanDuong(ctx, a.goi) }
             }
             Spacer(Modifier.height(16.dp))
 
-            Nhan("Khi bấm Dẫn đường")
+            Nhan("Khi mở app dẫn đường ngoài")
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ChonNho("Toàn màn hình", !chiaDoi) { chiaDoi = false; Prefs.datDanDuongChiaDoi(ctx, false) }
                 ChonNho("Nửa màn, nửa kia là YouTube", chiaDoi) { chiaDoi = true; Prefs.datDanDuongChiaDoi(ctx, true) }

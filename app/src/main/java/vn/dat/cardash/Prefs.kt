@@ -55,6 +55,16 @@ object Prefs {
     }
     fun datNoi(c: Context, ma: String, lat: Double, lon: Double) = sp(c).edit().putString("noi_$ma", "$lat,$lon").apply()
 
+    // 6 nơi vừa chỉ đường tới
+    fun noiGanDay(c: Context): List<Noi> = docNoi(sp(c).getString("noi_gan_day", "[]") ?: "[]")
+    fun themNoiGanDay(c: Context, n: Noi) {
+        if (n.ten in setOf("Nhà", "Công ty", "Điểm trên bản đồ")) return
+        val ds = (listOf(n) + noiGanDay(c).filter { it.ten != n.ten || it.phu != n.phu }).take(6)
+        sp(c).edit().putString("noi_gan_day", org.json.JSONArray(ds.map { it.json() }).toString()).apply()
+    }
+    fun giongNoi(c: Context): Boolean = sp(c).getBoolean("giong_noi", true)
+    fun datGiongNoi(c: Context, v: Boolean) = sp(c).edit().putBoolean("giong_noi", v).apply()
+
     // Video YouTube xem gần nhất: địa chỉ + tên
     fun videoCu(c: Context): Pair<String, String>? {
         val u = sp(c).getString("video_url", null) ?: return null
