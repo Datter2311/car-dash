@@ -32,6 +32,12 @@ object Prefs {
     fun danDuongChiaDoi(c: Context): Boolean = sp(c).getBoolean("dan_duong_chia_doi", false)
     fun datDanDuongChiaDoi(c: Context, v: Boolean) = sp(c).edit().putBoolean("dan_duong_chia_doi", v).apply()
 
+    // Bố cục màn chính: video rộng (bản đồ thành dải dọc), bản đồ nằm bên phải
+    fun videoRong(c: Context): Boolean = sp(c).getBoolean("video_rong", false)
+    fun datVideoRong(c: Context, v: Boolean) = sp(c).edit().putBoolean("video_rong", v).apply()
+    fun banDoPhai(c: Context): Boolean = sp(c).getBoolean("ban_do_phai", false)
+    fun datBanDoPhai(c: Context, v: Boolean) = sp(c).edit().putBoolean("ban_do_phai", v).apply()
+
     // App dẫn đường đã chọn; null = tự tìm (Vietmap trước, rồi Google Maps)
     fun appDanDuong(c: Context): String? = sp(c).getString("app_dan_duong", null)
     fun datAppDanDuong(c: Context, goi: String) = sp(c).edit().putString("app_dan_duong", goi).apply()

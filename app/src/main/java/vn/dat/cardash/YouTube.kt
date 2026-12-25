@@ -3,6 +3,7 @@ package vn.dat.cardash
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
@@ -25,6 +26,7 @@ class YouTube(private val ctx: Context) {
     var web by mutableStateOf<WebView?>(null); private set
     var trang by mutableStateOf(Trang()); private set
     private var urlLuu = ""
+    var khiToanManHinh: () -> Unit = {}
 
     @SuppressLint("SetJavaScriptEnabled")
     fun mo(url: String = TRANG_CHU) {
@@ -35,7 +37,10 @@ class YouTube(private val ctx: Context) {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
-            webChromeClient = WebChromeClient()
+            webChromeClient = object : WebChromeClient() {
+                // Nút phóng to của chính YouTube: thoát kiểu toàn màn hình của trang, đổi sang bố cục video to của launcher
+                override fun onShowCustomView(v: View, tra: CustomViewCallback) { tra.onCustomViewHidden(); khiToanManHinh() }
+            }
             webViewClient = object : WebViewClient() {
                 // Chỉ đi trong YouTube / Google; không để trang tự nhảy sang nơi khác hoặc mở app ngoài
                 override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
