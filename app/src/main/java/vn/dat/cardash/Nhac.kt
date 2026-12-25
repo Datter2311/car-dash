@@ -38,7 +38,7 @@ object NhacState {
     }
     fun phien(ctx: Context): MediaController? = try {
         val msm = ctx.getSystemService(Context.MEDIA_SESSION_SERVICE) as MediaSessionManager
-        val ds = msm.getActiveSessions(ComponentName(ctx, MediaListenerService::class.java))
+        val ds = msm.getActiveSessions(ComponentName(ctx, MediaListenerService::class.java)).filter { it.packageName != ctx.packageName }
         ds.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: ds.firstOrNull()
     } catch (e: SecurityException) { null }
 
@@ -83,7 +83,8 @@ class MediaListenerService : NotificationListenerService() {
     private fun gan(ds: List<MediaController>?) {
         theoDoi.forEach { it.unregisterCallback(cb) }; theoDoi.clear()
         val list = ds ?: try { msm?.getActiveSessions(ComponentName(this, MediaListenerService::class.java)) ?: emptyList() } catch (_: SecurityException) { emptyList() }
-        list.forEach { it.registerCallback(cb, handler); theoDoi.add(it) }; lamMoi()
+        // Bỏ phiên của chính launcher (video YouTube trong khung), nó có thẻ điều khiển riêng
+        list.filter { it.packageName != packageName }.forEach { it.registerCallback(cb, handler); theoDoi.add(it) }; lamMoi()
     }
     private fun lamMoi() {
         val c = theoDoi.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: theoDoi.firstOrNull()

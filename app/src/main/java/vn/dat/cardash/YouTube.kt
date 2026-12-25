@@ -81,13 +81,28 @@ class YouTube(private val ctx: Context) {
 
     private fun js(s: String) { web?.evaluateJavascript("(function(){var v=document.querySelector('video');$s})()", null) }
     fun phatDung() = js("if(v){v.paused?v.play():v.pause()}")
+    fun phat() = js("if(v)v.play()")
     fun dung() = js("if(v)v.pause()")
+
+    /** Vừa đổi cỡ khung: báo cho trang vẽ lại, và nếu video đang chạy mà bị khựng (dừng hoặc đứng hình) thì cho chạy tiếp. */
+    fun doiCo() {
+        if (!trang.dangPhat) return
+        js(
+            "if(!v)return;var k=function(){return v.getVideoPlaybackQuality?v.getVideoPlaybackQuality().totalVideoFrames:-1};" +
+                "setTimeout(function(){window.dispatchEvent(new Event('resize'));if(v.paused)v.play()},400);" +
+                "setTimeout(function(){var f=k(),t=v.currentTime;setTimeout(function(){if(v.paused)v.play();" +
+                "else if(f>=0&&k()==f&&v.currentTime>t+0.5)v.currentTime=v.currentTime+0.05},1200)},1200)",
+        )
+    }
     fun tua(ti: Float) = js("if(v&&v.duration)v.currentTime=v.duration*$ti")
     fun truoc() = js("if(v&&v.currentTime>5)v.currentTime=0;else history.back()")
     fun sau() = js(
-        "var b=document.querySelector('button[aria-label^=\"Next\"],button[aria-label*=\"tiếp theo\"]');if(b){b.click();return}" +
+        // Nút "video tiếp" của trình phát trước; không có thì mở video gợi ý đầu tiên, bấm không ăn thì đi thẳng tới địa chỉ đó
+        "var cu=location.href,b=document.querySelector('button[aria-label^=\"Next\" i],button[aria-label*=\"tiếp theo\" i]');" +
             "var c=new URLSearchParams(location.search).get('v');" +
-            "var a=[].slice.call(document.querySelectorAll('a[href*=\"/watch?v=\"]')).filter(function(x){return x.href.indexOf(c)<0})[0];if(a)a.click()",
+            "var a=[].slice.call(document.querySelectorAll('a[href*=\"/watch?v=\"]')).filter(function(x){return x.href.indexOf(c)<0})[0];" +
+            "if(b&&!b.disabled)b.click();else if(a)a.click();" +
+            "if(a){var h=a.href;setTimeout(function(){if(location.href==cu)location.href=h},2000)}",
     )
 
     /** Đóng hẳn, trả RAM cho máy. */
@@ -95,7 +110,9 @@ class YouTube(private val ctx: Context) {
 
     companion object {
         const val TRANG_CHU = "https://m.youtube.com/?hl=vi&gl=VN"
-        private val CHO_PHEP = listOf("youtube.com", "youtu.be", "google.com", "google.com.vn")
+        private val CHO_PHEP = listOf("youtube.com", "youtu.be", "google.com", "google.com.vn") +
+            // chỉ bản chạy máy ảo mới mở được http, dùng để thử video
+            if (android.security.NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted) listOf("localhost") else emptyList()
         private val JS_DOC = """function(gon){
           var xem=location.pathname=='/watch', v=document.querySelector('video'), h=document.documentElement;
           if(!document.getElementById('ad-css')){var s=document.createElement('style');s.id='ad-css';s.textContent=

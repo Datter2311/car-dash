@@ -44,6 +44,11 @@ import vn.dat.cardash.ui.LocalPalette
 
 /** Cài đặt launcher. */
 class SettingsActivity : ComponentActivity() {
+    override fun dispatchKeyEvent(e: android.view.KeyEvent): Boolean {
+        if (e.action == android.view.KeyEvent.ACTION_DOWN && e.repeatCount == 0) PhimVoLang.ghi(e.keyCode)
+        return super.dispatchKeyEvent(e)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { ManHinh() }
@@ -111,6 +116,13 @@ private fun ManHinh() {
                     catch (_: Exception) { ctx.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)) }
                 }
             }
+            Spacer(Modifier.height(16.dp))
+
+            Nhan("Thử nút vô lăng")
+            Text(
+                if (PhimVoLang.cuoi.isBlank()) "Bấm một nút trên vô lăng. Không hiện gì nghĩa là nút chưa gửi tới app, cần gán nút trong cài đặt vô lăng của ICAR." else "Nút vừa nhận: ${PhimVoLang.cuoi}",
+                color = p.chu, fontSize = 16.sp, lineHeight = 24.sp,
+            )
             Spacer(Modifier.height(16.dp))
 
             Nhan("Màn hình chính")

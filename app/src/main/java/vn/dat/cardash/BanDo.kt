@@ -25,6 +25,7 @@ import okhttp3.Dispatcher
 import okhttp3.Dns
 import okhttp3.OkHttpClient
 import org.maplibre.android.MapLibre
+import org.maplibre.android.gestures.StandardScaleGestureDetector
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
@@ -42,6 +43,16 @@ import org.maplibre.geojson.Point
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.util.concurrent.TimeUnit
+
+/** Phóng chữ và nét đường như bản đồ trên điện thoại; để 1 thì chữ quá nhỏ khi nhìn từ ghế lái. */
+private const val CO_CHU = 1.45f
+
+/** Mức phóng anh tự chụm tay: giữ nguyên khi bản đồ quay lại bám xe, bấm "Về vị trí xe" thì về mặc định. */
+object ChumZoom {
+    var lech = 0.0
+    var vuaChum = false
+    fun datLai() { lech = 0.0; vuaChum = false }
+}
 
 private const val DEM_TOI_DA = 200L * 1024 * 1024   // 200 MB bản đồ đã xem, dùng lại khi mất mạng
 const val KHONG_TEN = "Đường chưa có tên"
@@ -70,7 +81,7 @@ fun BanDo(
         val (lat, lon) = ThoiTiet.viTriGanNhat(ctx)
         val o = MapLibreMapOptions.createFromAttributes(ctx)
             .camera(CameraPosition.Builder().target(LatLng(lat, lon)).zoom(16.0).tilt(50.0).build())
-            .pixelRatio(tyLe)
+            .pixelRatio(tyLe * CO_CHU)
             .compassEnabled(false).logoEnabled(false).attributionEnabled(false)
             .foregroundLoadColor(KieuBanDo.mauDat(toi))
         MapView(ctx, o).apply {
@@ -80,6 +91,11 @@ fun BanDo(
                 m.addOnCameraMoveStartedListener { lyDo ->
                     if (lyDo == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) keo()
                 }
+                m.addOnScaleListener(object : MapLibreMap.OnScaleListener {
+                    override fun onScaleBegin(d: StandardScaleGestureDetector) {}
+                    override fun onScale(d: StandardScaleGestureDetector) {}
+                    override fun onScaleEnd(d: StandardScaleGestureDetector) { ChumZoom.vuaChum = true }
+                })
                 m.addOnMapLongClickListener { p -> giu(p.latitude, p.longitude); true }
                 map = m
             }
@@ -121,7 +137,9 @@ fun BanDo(
         val xe = s.getSourceAs<GeoJsonSource>("xe")
         if (theo) {
             xe?.setGeoJson(FeatureCollection.fromFeatures(emptyList<Feature>()))
-            val zoom = when { HanhTrinh.kmh < 35 -> 16.8; HanhTrinh.kmh < 60 -> 16.2; HanhTrinh.kmh < 85 -> 15.6; else -> 15.0 }
+            val tuDong = when { HanhTrinh.kmh < 35 -> 16.8; HanhTrinh.kmh < 60 -> 16.2; HanhTrinh.kmh < 85 -> 15.6; else -> 15.0 }
+            if (ChumZoom.vuaChum) { ChumZoom.vuaChum = false; ChumZoom.lech = (m.cameraPosition.zoom - tuDong).coerceIn(-6.0, 2.5) }
+            val zoom = tuDong + ChumZoom.lech
             // đẩy tâm xuống để xe nằm ở xeY, nhìn được đường phía trước nhiều hơn
             val lech = (2 * xeY - cao).coerceAtLeast(0).toDouble()
             m.easeCamera(
@@ -199,6 +217,7 @@ internal object MangBanDo {
 private fun anhXe(toi: Boolean, tyLe: Float): Bitmap {
     val c = (52 * tyLe).toInt().coerceAtLeast(24)
     val b = Bitmap.createBitmap(c, c, Bitmap.Config.ARGB_8888)
+    b.density = (160 * tyLe * CO_CHU).toInt().coerceAtLeast(1)   // để mũi tên xe giữ đúng cỡ, không phóng theo chữ
     val k = c / 52f
     val d = Path().apply { moveTo(26 * k, 5 * k); lineTo(45 * k, 46 * k); lineTo(26 * k, 36 * k); lineTo(7 * k, 46 * k); close() }
     val cv = Canvas(b)
