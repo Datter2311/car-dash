@@ -21,7 +21,8 @@ class H(http.server.BaseHTTPRequestHandler):
         except Exception: pass
 http.server.ThreadingHTTPServer(("127.0.0.1",8000),H).serve_forever()
 PY
-python3 web/s.py & 
+python3 web/s.py >/dev/null 2>&1 </dev/null &
+MAY=$!; trap "kill $MAY" EXIT
 chup() { adb exec-out screencap -p > "anh/$1.png"; }
 adb root; sleep 3; adb reverse tcp:8000 tcp:8000
 adb shell wm density 160; adb shell wm size 1280x680
