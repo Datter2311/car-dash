@@ -2,6 +2,7 @@ package vn.dat.cardash
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +36,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -77,7 +79,7 @@ fun BangTimDuong(modifier: Modifier, dong: () -> Unit, chon: (Noi) -> Unit, moAp
         bao = when { r == null -> "Không tìm được, kiểm tra mạng"; r.isEmpty() -> "Không thấy địa điểm này, thử gõ tên đường và quận"; else -> "" }
     }
 
-    Box(modifier.clip(RoundedCornerShape(28.dp)).background(p.the).clickable(enabled = false) {}) {
+    Box(modifier.clip(RoundedCornerShape(28.dp)).background(p.the).pointerInput(Unit) { detectTapGestures { } }) {   // chặn chạm lọt xuống bản đồ; không dùng clickable vì nó khóa luôn con trỏ của ô chữ
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f).height(60.dp).clip(RoundedCornerShape(20.dp)).background(p.the2).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
