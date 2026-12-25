@@ -19,6 +19,7 @@
             android:name=".LauncherActivity"
             android:exported="true"
             android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustNothing"
             android:stateNotNeeded="true"
             android:screenOrientation="landscape"
             android:configChanges="orientation|screenSize|keyboardHidden|navigation|uiMode">

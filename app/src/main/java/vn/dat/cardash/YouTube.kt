@@ -3,6 +3,7 @@ package vn.dat.cardash
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
@@ -25,6 +26,7 @@ class YouTube(private val ctx: Context) {
     var web by mutableStateOf<WebView?>(null); private set
     var trang by mutableStateOf(Trang()); private set
     private var urlLuu = ""
+    var khiToanManHinh: () -> Unit = {}
 
     @SuppressLint("SetJavaScriptEnabled")
     fun mo(url: String = TRANG_CHU) {
@@ -35,7 +37,10 @@ class YouTube(private val ctx: Context) {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
-            webChromeClient = WebChromeClient()
+            webChromeClient = object : WebChromeClient() {
+                // Nút phóng to của chính YouTube: thoát kiểu toàn màn hình của trang, đổi sang bố cục video to của launcher
+                override fun onShowCustomView(v: View, tra: CustomViewCallback) { tra.onCustomViewHidden(); khiToanManHinh() }
+            }
             webViewClient = object : WebViewClient() {
                 // Chỉ đi trong YouTube / Google; không để trang tự nhảy sang nơi khác hoặc mở app ngoài
                 override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
@@ -64,7 +69,8 @@ class YouTube(private val ctx: Context) {
         w.evaluateJavascript("($JS_DOC)($gon)") { kq ->
             val j = try { JSONObject(JSONTokener(kq).nextValue() as String) } catch (_: Exception) { return@evaluateJavascript }
             val t = Trang(
-                j.optBoolean("xem"), j.optString("ten"), j.optString("kenh"),
+                // Lúc trang đang tải, tiêu đề chỉ là "YouTube": chưa phải tên video
+                j.optBoolean("xem"), j.optString("ten").takeIf { it != "YouTube" } ?: "", j.optString("kenh"),
                 j.optDouble("giay", 0.0).toFloat(), j.optDouble("dai", 0.0).toFloat(), j.optBoolean("phat"),
             )
             trang = t

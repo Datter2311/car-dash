@@ -87,6 +87,7 @@ object HanhTrinh {
             ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit()
                 .putFloat("met", met).putLong("bat_dau", batDau).putLong("luc_chay", lucChay).apply()
         }
+        ChiDuong.capNhat(ctx, l)
         DiaChi.hoiNeuCan(l) { khuVuc = it }
     }
 

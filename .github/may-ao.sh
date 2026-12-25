@@ -3,6 +3,7 @@
 G=vn.dat.cardash; mkdir -p anh
 chup() { adb exec-out screencap -p > "anh/$1.png"; }
 adb shell wm size; adb shell wm density 160
+adb shell wm size 1280x680   # bằng vùng thật còn lại dưới thanh ICAR
 adb root; sleep 3; adb shell service call alarm 3 s16 Asia/Ho_Chi_Minh
 adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null
 adb install -r -g app/build/outputs/apk/debug/app-debug.apk
@@ -21,14 +22,19 @@ adb shell am start -W -n $G/.LauncherActivity | tee anh/khoi-dong.txt
 xe 0 12; chup 0-dem-12-giay; xe 12 30; chup 1-dem
 che ngay
 adb shell am start -W -n $G/.LauncherActivity; xe 45 25; chup 2-ngay
-adb shell input tap 731 81; xe 70 8; chup 3-ban-do-to
-adb shell input keyevent BACK; sleep 2; adb shell input tap 940 261; xe 78 20; chup 4-tim-video
+adb shell input tap 940 261; xe 70 15; chup 3-tim-video
 adb shell am start -n $G/.LauncherActivity; sleep 1
-adb shell input tap 48 686; sleep 3; chup 5-cai-dat; adb shell input keyevent BACK
-che dem; adb shell am start -W -n $G/.LauncherActivity; xe 98 12
-adb shell input tap 1115 265; xe 110 25; chup 6-video
-adb shell input tap 1228 184; xe 135 6; chup 7-video-to
-adb shell input tap 1228 76; sleep 2; adb shell input tap 840 652; xe 141 6; chup 8-chi-tieng
+adb shell input tap 1154 470; xe 85 8; chup 4-video-rong
+adb shell input tap 432 136; xe 93 8; chup 5-rong-doi-cho
+che dem; adb shell am start -W -n $G/.LauncherActivity; xe 101 12
+adb shell input tap 1115 261; xe 113 22; chup 6-video
+adb shell input tap 1218 470; xe 135 6; chup 7-video-to
+adb shell input tap 1226 632; sleep 2; adb shell input tap 732 136; xe 141 8; chup 8-vua-doi-cho
+che ngay; adb shell am start -W -n $G/.LauncherActivity; xe 60 12
+adb shell input tap 665 620; sleep 4; adb shell input tap 500 82; sleep 2; adb shell input text "Ben%sThanh"; xe 72 10; chup 9-tim-duong
+adb shell input tap 380 160; xe 82 25; chup 10-chi-duong
+adb shell input tap 1218 470; xe 107 8; chup 11-chi-duong-hep
+adb shell dumpsys input_method | grep -E "mInputShown|mServedView" | head -3 >> anh/khoi-dong.txt
 adb shell dumpsys meminfo $G > anh/ram.txt
 adb logcat -d > anh/logcat.txt
 grep -E "Mbgl" anh/logcat.txt | head -14 | cut -c1-170 > anh/khoi-dong.txt.2; cat anh/khoi-dong.txt.2 >> anh/khoi-dong.txt

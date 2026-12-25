@@ -32,6 +32,12 @@ object Prefs {
     fun danDuongChiaDoi(c: Context): Boolean = sp(c).getBoolean("dan_duong_chia_doi", false)
     fun datDanDuongChiaDoi(c: Context, v: Boolean) = sp(c).edit().putBoolean("dan_duong_chia_doi", v).apply()
 
+    // Bố cục màn chính: video rộng (bản đồ thành dải dọc), bản đồ nằm bên phải
+    fun videoRong(c: Context): Boolean = sp(c).getBoolean("video_rong", false)
+    fun datVideoRong(c: Context, v: Boolean) = sp(c).edit().putBoolean("video_rong", v).apply()
+    fun banDoPhai(c: Context): Boolean = sp(c).getBoolean("ban_do_phai", false)
+    fun datBanDoPhai(c: Context, v: Boolean) = sp(c).edit().putBoolean("ban_do_phai", v).apply()
+
     // App dẫn đường đã chọn; null = tự tìm (Vietmap trước, rồi Google Maps)
     fun appDanDuong(c: Context): String? = sp(c).getString("app_dan_duong", null)
     fun datAppDanDuong(c: Context, goi: String) = sp(c).edit().putString("app_dan_duong", goi).apply()
@@ -49,10 +55,20 @@ object Prefs {
     }
     fun datNoi(c: Context, ma: String, lat: Double, lon: Double) = sp(c).edit().putString("noi_$ma", "$lat,$lon").apply()
 
+    // 6 nơi vừa chỉ đường tới
+    fun noiGanDay(c: Context): List<Noi> = docNoi(sp(c).getString("noi_gan_day", "[]") ?: "[]")
+    fun themNoiGanDay(c: Context, n: Noi) {
+        if (n.ten in setOf("Nhà", "Công ty", "Điểm trên bản đồ")) return
+        val ds = (listOf(n) + noiGanDay(c).filter { it.ten != n.ten || it.phu != n.phu }).take(6)
+        sp(c).edit().putString("noi_gan_day", org.json.JSONArray(ds.map { it.json() }).toString()).apply()
+    }
+    fun giongNoi(c: Context): Boolean = sp(c).getBoolean("giong_noi", true)
+    fun datGiongNoi(c: Context, v: Boolean) = sp(c).edit().putBoolean("giong_noi", v).apply()
+
     // Video YouTube xem gần nhất: địa chỉ + tên
     fun videoCu(c: Context): Pair<String, String>? {
         val u = sp(c).getString("video_url", null) ?: return null
-        return u to (sp(c).getString("video_ten", "") ?: "")
+        return u to (sp(c).getString("video_ten", "") ?: "").takeIf { it != "YouTube" }.orEmpty()
     }
     fun datVideoCu(c: Context, url: String, ten: String) = sp(c).edit().putString("video_url", url).putString("video_ten", ten).apply()
 }

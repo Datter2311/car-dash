@@ -134,7 +134,12 @@ private fun ManHinhChinh(bamHome: Int) {
     var chonO by remember { mutableIntStateOf(-1) }
     var luuNoi by remember { mutableStateOf<Triple<String, Double, Double>?>(null) }
     var diemGiu by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    var timDuong by remember { mutableStateOf(false) }
     val yt = remember { YouTube(ctx) }
+    var videoRong by remember { mutableStateOf(Prefs.videoRong(ctx)) }
+    val appYt = remember(lan) { CarApps.goiYouTube(ctx) }
+    var banDoPhai by remember { mutableStateOf(Prefs.banDoPhai(ctx)) }
+    yt.khiToanManHinh = { chiTieng = false; che = if (che == Che.VIDEO_TO) Che.THUONG else Che.VIDEO_TO }
 
     val chu = LocalLifecycleOwner.current
     DisposableEffect(chu) {
@@ -150,7 +155,7 @@ private fun ManHinhChinh(bamHome: Int) {
         onDispose { chu.lifecycle.removeObserver(obs) }
     }
     LaunchedEffect(Unit) { while (true) { delay(60_000); toi = Prefs.toi(ctx) } }
-    LaunchedEffect(bamHome) { if (bamHome > 0) { che = Che.THUONG; theo = true; chonO = -1; diemGiu = null; luuNoi = null } }
+    LaunchedEffect(bamHome) { if (bamHome > 0) { che = Che.THUONG; theo = true; timDuong = false; chonO = -1; diemGiu = null; luuNoi = null } }
     LaunchedEffect(theo) { if (!theo) { delay(20_000); theo = true } }   // kéo xem xung quanh xong tự về vị trí xe
 
     // Trạng thái video, đọc mỗi giây và chỉ khi có trang YouTube đang mở
@@ -177,14 +182,15 @@ private fun ManHinhChinh(bamHome: Int) {
     BackHandler {
         when {
             chonO >= 0 || diemGiu != null || luuNoi != null -> { chonO = -1; diemGiu = null; luuNoi = null }
+            timDuong -> timDuong = false
             che == Che.TIM_VIDEO && yt.web?.canGoBack() == true -> yt.web?.goBack()
             else -> che = Che.THUONG
         }
     }
 
-    fun diToi(den: Pair<Double, Double>?) {
+    fun moAppNgoai() {
         yt.dung()
-        if (!CarApps.danDuong(ctx, den)) Toast.makeText(ctx, "Chưa cài Vietmap hoặc Google Maps", Toast.LENGTH_LONG).show()
+        if (!CarApps.danDuong(ctx, ChiDuong.dich?.let { it.lat to it.lon })) Toast.makeText(ctx, "Chưa cài Vietmap hoặc Google Maps", Toast.LENGTH_LONG).show()
     }
 
     CarTheme(toi) {
@@ -195,53 +201,66 @@ private fun ManHinhChinh(bamHome: Int) {
             val caoDp = constraints.maxHeight / tyLe
             CompositionLocalProvider(LocalDensity provides Density(tyLe, 1f)) {
                 val c = caoDp - 24f
-                val bdRong = if (che == Che.BAN_DO_TO) 1172f else 680f
-                val phaiX = 788f
+                // Hai khung chia nhau 1172 dp sau cột app: vừa (680 | 480) hoặc video rộng (380 | 780, video đúng 16:9)
+                val khungBd = if (videoRong) 380f else 680f
+                val khungVd = 1160f - khungBd
+                val bdRong = if (che == Che.BAN_DO_TO) 1172f else khungBd
+                val bdX = if (banDoPhai && che != Che.BAN_DO_TO) 96f + khungVd + 12f else 96f
+                val phaiX = if (banDoPhai) 96f else 96f + khungBd + 12f
+                val vdY = if (videoRong) 12f else 120f        // video rộng thì nhường chỗ của thẻ giờ, thanh trên cùng của máy đã có giờ
+                val vdCao = khungVd * 9f / 16f
+                val nutY = vdY + vdCao + 12f
 
                 // ---- Bản đồ ----
                 val xeY = c * 0.70f
                 var tenDuong by remember { mutableStateOf("") }
-                Box(Modifier.offset(96.dp, 12.dp).size(bdRong.dp, c.dp)) {
+                Box(Modifier.offset(bdX.dp, 12.dp).size(bdRong.dp, c.dp)) {
                     BanDo(
                         Modifier.fillMaxSize(), toi, nha3D, tyLe, (bdRong * tyLe).toInt(), (c * tyLe).toInt(), (xeY * tyLe).toInt(),
                         theo = theo, hien = dangMo && che != Che.VIDEO_TO, biChe = che == Che.VIDEO_TO,
                         khiKeo = { theo = false }, khiGiu = { a, b -> diemGiu = a to b }, khiCoTenDuong = { tenDuong = it },
                     )
                     GocBo(p.nen)
-                    if (theo && HanhTrinh.viTri != null) {
+                    if (theo && HanhTrinh.viTri != null && che != Che.VIDEO_TO) {
                         Box(Modifier.offset((bdRong / 2 - 38).dp, (xeY - 38).dp).size(76.dp).clip(CircleShape).background(p.xanh.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
                             Icon(HinhVe.xe, null, tint = Color.White, modifier = Modifier.size(52.dp))
                             Icon(HinhVe.xe, null, tint = p.xanh, modifier = Modifier.size(40.dp))
                         }
                     }
-                    LopBanDo(
-                        tenDuong, lan, che == Che.BAN_DO_TO, theo,
+                    if (che != Che.VIDEO_TO) LopBanDo(
+                        tenDuong, lan, che == Che.BAN_DO_TO, theo, hep = bdRong < 500f,
+                        doiCho = { banDoPhai = !banDoPhai; Prefs.datBanDoPhai(ctx, banDoPhai) },
                         phongTo = { che = if (che == Che.BAN_DO_TO) Che.THUONG else Che.BAN_DO_TO },
                         veXe = { theo = true },
                         xinQuyen = { xinViTri.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) },
-                        noi = { ma -> Prefs.noi(ctx, ma)?.let { diToi(it) } ?: moLuuNoi(ctx, ma) { luuNoi = it } },
+                        noi = { ma -> Prefs.noi(ctx, ma)?.let { ChiDuong.di(ctx, Noi(tenNoi(ma), "", it.first, it.second)) } ?: moLuuNoi(ctx, ma) { luuNoi = it } },
                         doiNoi = { ma -> moLuuNoi(ctx, ma) { luuNoi = it } },
-                        danDuong = { diToi(null) },
+                        danDuong = { if (ChiDuong.dich != null) ChiDuong.dung() else timDuong = true },
                     )
                 }
 
                 // ---- Cột phải ----
                 if (che != Che.BAN_DO_TO && che != Che.VIDEO_TO) {
-                    TheGio(Modifier.offset(phaiX.dp, 12.dp).size(480.dp, 96.dp), lan)
-                    if (che == Che.THUONG) {
-                        DieuKhien(
-                            Modifier.offset(phaiX.dp, 402.dp).size(480.dp, (caoDp - 414f).dp), yt, chiTieng,
-                            doiChiTieng = { chiTieng = !chiTieng }, timVideo = timVideo,
-                        )
-                    }
+                    if (!videoRong) TheGio(Modifier.offset(phaiX.dp, 12.dp).size(480.dp, 96.dp), lan)
+                }
+                if (che == Che.THUONG || che == Che.VIDEO_TO) {
+                    val to = che == Che.VIDEO_TO
+                    DieuKhien(
+                        if (to) Modifier.offset(96.dp, (caoDp - 84f).dp).size(1172.dp, 72.dp)
+                        else Modifier.offset(phaiX.dp, nutY.dp).size(khungVd.dp, (caoDp - 12f - nutY).dp),
+                        yt, chiTieng, kieu = if (to) KieuNut.DAI else if (videoRong) KieuNut.NGANG else KieuNut.CAO,
+                        doiChiTieng = { chiTieng = !chiTieng }, timVideo = timVideo,
+                        doiRong = { videoRong = !videoRong; Prefs.datVideoRong(ctx, videoRong) },
+                        phongTo = { chiTieng = false; che = if (to) Che.THUONG else Che.VIDEO_TO },
+                    )
                 }
 
                 // ---- Video: một WebView duy nhất, chỉ đổi chỗ và cỡ nên video không bị ngắt ----
                 val (vx, vy, vr, vc) = when (che) {
-                    Che.THUONG -> listOf(phaiX, 120f, 480f, 270f)
-                    Che.TIM_VIDEO -> listOf(phaiX, 120f, 480f, c - 108f)
-                    Che.VIDEO_TO -> listOf(96f, 12f, 1172f, c)
-                    Che.BAN_DO_TO -> listOf(1400f, 120f, 480f, 270f)   // ngoài màn hình, tiếng vẫn chạy
+                    Che.THUONG -> listOf(phaiX, vdY, khungVd, vdCao)
+                    Che.TIM_VIDEO -> listOf(phaiX, vdY, khungVd, caoDp - 12f - vdY)
+                    Che.VIDEO_TO -> listOf(96f, 12f, 1172f, c - 84f)
+                    Che.BAN_DO_TO -> listOf(1400f, 120f, khungVd, vdCao)   // ngoài màn hình, tiếng vẫn chạy
                 }
                 Box(Modifier.offset(vx.dp, vy.dp).size(vr.dp, vc.dp).background(if (yt.web != null) Color.Black else p.the)) {
                     val web = yt.web
@@ -250,10 +269,16 @@ private fun ManHinhChinh(bamHome: Int) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text("Chọn video", color = p.chu, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        // Google thường không cho đăng nhập trong khung web: app YouTube thật dùng sẵn tài khoản của máy
+                        if (appYt != null) Box(
+                            Modifier.height(48.dp).clip(RoundedCornerShape(16.dp)).background(p.mo)
+                                .clickable { yt.dung(); CarApps.mo(ctx, appYt) }.padding(horizontal = 18.dp),
+                            contentAlignment = Alignment.Center,
+                        ) { Text("Mở app YouTube", color = p.chu, fontSize = 16.sp) }
                         Nut(HinhVe.dong, "Đóng danh sách") { che = Che.THUONG }
                     }
                     if (web != null) AndroidView({ web }, Modifier.fillMaxSize().padding(top = if (che == Che.TIM_VIDEO) 64.dp else 0.dp))
-                    else Box(Modifier.fillMaxSize().background(p.the)) { ChuaCoVideo(yt, timVideo) }
+                    else Box(Modifier.fillMaxSize().background(p.the)) { ChuaCoVideo(yt, appYt, timVideo) }
                     if (web != null && chiTieng && che != Che.TIM_VIDEO) {
                         Box(Modifier.fillMaxSize().background(p.the).clickable { chiTieng = false }, contentAlignment = Alignment.Center) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -264,19 +289,22 @@ private fun ManHinhChinh(bamHome: Int) {
                         }
                     }
                     GocBo(p.nen)
-                    if (web != null && che != Che.TIM_VIDEO) Box(Modifier.align(Alignment.TopEnd).padding(12.dp)) {
-                        if (che == Che.VIDEO_TO) NutToi(HinhVe.thuNho, "Thu nhỏ video") { che = Che.THUONG }
-                        else NutToi(HinhVe.phongTo, "Phóng to video") { chiTieng = false; che = Che.VIDEO_TO }
-                    }
                 }
 
                 CotApp(Modifier.offset(12.dp, 12.dp).size(72.dp, c.dp), lan) { chonO = it }
+
+                // ---- Nhập điểm đến: chỉ lúc gõ mới to, chọn xong về đúng ô bản đồ ----
+                if (timDuong) BangTimDuong(
+                    Modifier.offset(96.dp, 12.dp).size(1172.dp, c.dp), dong = { timDuong = false },
+                    chon = { timDuong = false; che = Che.THUONG; theo = true; ChiDuong.di(ctx, it) },
+                    moAppNgoai = { timDuong = false; moAppNgoai() },
+                )
 
                 // ---- Hộp nổi ----
                 if (chonO >= 0) HopChonApp(chonO, dong = { chonO = -1; lan++ })
                 diemGiu?.let { d ->
                     HopChon("Điểm vừa chọn trên bản đồ", { diemGiu = null }, listOf(
-                        "Đi tới đây" to { diemGiu = null; diToi(d) },
+                        "Đi tới đây" to { diemGiu = null; ChiDuong.di(ctx, Noi("Điểm trên bản đồ", "", d.first, d.second)) },
                         "Lưu làm Nhà" to { Prefs.datNoi(ctx, "nha", d.first, d.second); diemGiu = null },
                         "Lưu làm Công ty" to { Prefs.datNoi(ctx, "cong_ty", d.first, d.second); diemGiu = null },
                     ))
@@ -309,10 +337,6 @@ private fun Nut(hinh: ImageVector, nhan: String, co: Dp = 56.dp, bo: Dp = 18.dp,
     }
 }
 
-@Composable
-private fun NutToi(hinh: ImageVector, nhan: String, onClick: () -> Unit) =
-    Nut(hinh, nhan, nen = Color(0x8C0A0E1C), mau = Color.White, onClick = onClick)
-
 /** Bo góc bằng cách tô màu nền lên bốn góc: rẻ hơn nhiều so với cắt lớp bản đồ / video thật. */
 @Composable
 private fun GocBo(nen: Color, bo: Dp = 28.dp) {
@@ -331,8 +355,8 @@ private fun GocBo(nen: Color, bo: Dp = 28.dp) {
 
 @Composable
 private fun LopBanDo(
-    tenDuong: String, lan: Int, to: Boolean, theo: Boolean,
-    phongTo: () -> Unit, veXe: () -> Unit, xinQuyen: () -> Unit,
+    tenDuong: String, lan: Int, to: Boolean, theo: Boolean, hep: Boolean,
+    doiCho: () -> Unit, phongTo: () -> Unit, veXe: () -> Unit, xinQuyen: () -> Unit,
     noi: (String) -> Unit, doiNoi: (String) -> Unit, danDuong: () -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -343,29 +367,34 @@ private fun LopBanDo(
     val coGps = HanhTrinh.viTri != null && bayGio - HanhTrinh.lucNhan < 8000
 
     Box(Modifier.fillMaxSize()) {
-        Column(
+        val dich = ChiDuong.dich
+        if (dich != null) BangRe(Modifier.align(Alignment.TopStart).padding(16.dp), dich, hep)
+        else Column(
             Modifier.align(Alignment.TopStart).padding(16.dp).kinh(p, 22.dp)
                 .clickable(enabled = !coQuyen) { xinQuyen() }.padding(horizontal = 20.dp, vertical = 12.dp),
         ) {
             val chinh = when { !coQuyen -> "Chạm để bật vị trí"; tenDuong.isNotBlank() -> tenDuong; coGps -> "Đang tìm tên đường"; else -> "Đang chờ GPS" }
-            Text(chinh, color = p.chu, fontSize = 22.sp, lineHeight = 29.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 400.dp))
+            Text(chinh, color = p.chu, fontSize = if (hep) 19.sp else 22.sp, lineHeight = 29.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = if (hep) 224.dp else 400.dp))
             val phu = if (!coQuyen) "Cần để hiện xe trên bản đồ" else HanhTrinh.khuVuc
-            if (phu.isNotBlank()) Text(phu, color = p.chuMo, fontSize = 15.sp, lineHeight = 21.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 400.dp))
+            if (phu.isNotBlank()) Text(phu, color = p.chuMo, fontSize = 15.sp, lineHeight = 21.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = if (hep) 224.dp else 400.dp))
         }
-        Box(Modifier.align(Alignment.TopEnd).padding(16.dp).kinh(p, 20.dp)) {
+        Column(Modifier.align(Alignment.TopEnd).padding(16.dp).kinh(p, 20.dp)) {
             Nut(if (to) HinhVe.thuNho else HinhVe.phongTo, if (to) "Thu nhỏ bản đồ" else "Phóng to bản đồ", onClick = phongTo)
+            if (!to) Nut(HinhVe.doiCho, "Đổi chỗ bản đồ và video", onClick = doiCho)
         }
 
         Row(
-            Modifier.align(Alignment.BottomStart).padding(16.dp).kinh(p, 26.dp).height(88.dp).padding(horizontal = 24.dp),
+            Modifier.align(Alignment.BottomStart).padding(16.dp).kinh(p, 26.dp).height(if (hep) 64.dp else 88.dp).padding(horizontal = if (hep) 16.dp else 24.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(if (coGps) "${HanhTrinh.kmh}" else "--", color = p.chu, fontSize = 60.sp, lineHeight = 64.sp, letterSpacing = (-2).sp, fontWeight = FontWeight.SemiBold)
-            Text("km/h", color = p.chuMo, fontSize = 17.sp, modifier = Modifier.padding(start = 8.dp, top = 20.dp))
-            Box(Modifier.padding(horizontal = 20.dp).size(1.dp, 48.dp).background(p.vienKinh))
-            Column {
-                Text(HanhTrinh.thoiGian(), color = p.chu, fontSize = 17.sp, lineHeight = 25.sp)
-                Text(HanhTrinh.quangDuong(), color = p.chuMo, fontSize = 17.sp, lineHeight = 25.sp)
+            Text(if (coGps) "${HanhTrinh.kmh}" else "--", color = p.chu, fontSize = if (hep) 46.sp else 60.sp, lineHeight = if (hep) 50.sp else 64.sp, letterSpacing = (-2).sp, fontWeight = FontWeight.SemiBold)
+            Text("km/h", color = p.chuMo, fontSize = 17.sp, modifier = Modifier.padding(start = 8.dp, top = if (hep) 14.dp else 20.dp))
+            if (!hep) Box(Modifier.padding(horizontal = 20.dp).size(1.dp, 48.dp).background(p.vienKinh))
+            if (!hep) Column {
+                // Đang chỉ đường thì hiện phần còn lại, không thì hiện chuyến đang chạy
+                val di = ChiDuong.tuyen != null
+                Text(if (di) "Còn ${phutGio(ChiDuong.conGiay)}" else HanhTrinh.thoiGian(), color = p.chu, fontSize = 17.sp, lineHeight = 25.sp)
+                Text(if (di) ChiDuong.ghiMet(ChiDuong.con) else HanhTrinh.quangDuong(), color = p.chuMo, fontSize = 17.sp, lineHeight = 25.sp)
             }
         }
 
@@ -376,14 +405,38 @@ private fun LopBanDo(
                 NutNoi(HinhVe.congTy, "Đi tới Công ty, giữ để đổi", { noi("cong_ty") }, { doiNoi("cong_ty") })
             }
             Row(
-                Modifier.height(64.dp).clip(RoundedCornerShape(24.dp)).background(p.xanh).clickable { danDuong() }.padding(horizontal = 26.dp),
+                Modifier.height(64.dp).clip(RoundedCornerShape(24.dp)).background(if (dich != null) p.chu else p.xanh).clickable { danDuong() }.padding(horizontal = if (hep) 18.dp else 26.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(HinhVe.danDuong, null, tint = p.trenXanh, modifier = Modifier.size(26.dp))
-                Text("Dẫn đường", color = p.trenXanh, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 12.dp))
+                Icon(if (dich != null) HinhVe.dong else HinhVe.danDuong, null, tint = if (dich != null) p.dao else p.trenXanh, modifier = Modifier.size(26.dp))
+                Text(if (dich != null) "Dừng" else "Dẫn đường", color = if (dich != null) p.dao else p.trenXanh, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 12.dp))
             }
         }
         Text("© OpenMapTiles © OpenStreetMap", color = p.chuMo, fontSize = 10.sp, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp))
+    }
+}
+
+private fun phutGio(giay: Float): String {
+    val m = (giay / 60).toInt().coerceAtLeast(1)
+    return if (m < 60) "$m phút" else "${m / 60} giờ %02d".format(m % 60)
+}
+
+/** Băng báo rẽ: mũi tên to, còn bao xa, rẽ vào đường nào. Chạm vào loa để tắt / bật giọng đọc. */
+@Composable
+private fun BangRe(modifier: Modifier, dich: Noi, hep: Boolean) {
+    val ctx = LocalContext.current
+    val p = LocalPalette.current
+    var giong by remember { mutableStateOf(Prefs.giongNoi(ctx)) }
+    val b = ChiDuong.ke
+    Row(modifier.width(if (hep) 280.dp else 560.dp).kinh(p, 22.dp).padding(start = 16.dp, top = 10.dp, bottom = 10.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (b != null) Icon(HinhVe.re(b.huong), null, tint = p.xanh, modifier = Modifier.size(if (hep) 44.dp else 56.dp))
+        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+            Text(if (b != null) ChiDuong.ghiMet(ChiDuong.toiKe) else "Đang tính đường", color = p.chu, fontSize = if (b != null) 28.sp else 20.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            val dong2 = when { b != null -> b.cau.replaceFirstChar { it.uppercase() }; ChiDuong.baoLoi.isNotBlank() -> ChiDuong.baoLoi; else -> dich.ten }
+            Text(dong2, color = p.chuMo, fontSize = if (hep) 16.sp else 18.sp, lineHeight = 23.sp, maxLines = if (hep) 2 else 1, overflow = TextOverflow.Ellipsis)
+            if (hep && ChiDuong.tuyen != null) Text("Còn ${phutGio(ChiDuong.conGiay)}, ${ChiDuong.ghiMet(ChiDuong.con)}", color = p.chu, fontSize = 15.sp, lineHeight = 22.sp, maxLines = 1)
+        }
+        Nut(if (giong) HinhVe.loa else HinhVe.loaTat, if (giong) "Tắt giọng đọc" else "Bật giọng đọc", 48.dp, 16.dp, hinhCo = 22.dp) { giong = !giong; Prefs.datGiongNoi(ctx, giong) }
     }
 }
 
@@ -476,7 +529,7 @@ private fun ngayDuong(d: Date): String {
 
 /** Khung phải khi chưa mở YouTube: ảnh bài đang nghe (Spotify…) hoặc mời chọn video. */
 @Composable
-private fun ChuaCoVideo(yt: YouTube, timVideo: () -> Unit) {
+private fun ChuaCoVideo(yt: YouTube, appYt: String?, timVideo: () -> Unit) {
     val ctx = LocalContext.current
     val p = LocalPalette.current
     val cu = remember { Prefs.videoCu(ctx) }
@@ -496,7 +549,11 @@ private fun ChuaCoVideo(yt: YouTube, timVideo: () -> Unit) {
                 NutChu(HinhVe.timKiem, "Tìm video", p.xanh, p.trenXanh, timVideo)
                 if (cu != null) NutChu(HinhVe.phat, "Xem tiếp", if (anh != null) Color(0x40FFFFFF) else p.mo, mau) { yt.mo(cu.first) }
             }
-            if (cu != null) Text(cu.second, color = mau, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 16.dp))
+            if (cu != null && cu.second.isNotBlank()) Text(cu.second, color = mau, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 16.dp))
+            // App YouTube thật: đăng nhập, đổi tài khoản, xem danh sách riêng đều ở đó
+            if (appYt != null) Box(Modifier.padding(top = 16.dp)) {
+                NutChu(HinhVe.taiKhoan, "App YouTube, có tài khoản", if (anh != null) Color(0x40FFFFFF) else p.mo, mau) { CarApps.mo(ctx, appYt) }
+            }
         }
     }
 }
@@ -509,9 +566,15 @@ private fun NutChu(hinh: ImageVector, chu: String, nen: Color, mau: Color, onCli
     }
 }
 
+/** CAO: thẻ đứng dưới video vừa. NGANG: thẻ thấp dưới video rộng. DAI: một hàng dưới video phóng to. */
+private enum class KieuNut { CAO, NGANG, DAI }
+
 /** Một bộ nút cho cả hai nguồn: video YouTube trong khung, hoặc app nhạc đang phát (Spotify…). */
 @Composable
-private fun DieuKhien(modifier: Modifier, yt: YouTube, chiTieng: Boolean, doiChiTieng: () -> Unit, timVideo: () -> Unit) {
+private fun DieuKhien(
+    modifier: Modifier, yt: YouTube, chiTieng: Boolean, kieu: KieuNut,
+    doiChiTieng: () -> Unit, timVideo: () -> Unit, doiRong: () -> Unit, phongTo: () -> Unit,
+) {
     val ctx = LocalContext.current
     val p = LocalPalette.current
     var nhip by remember { mutableIntStateOf(0) }
@@ -520,7 +583,7 @@ private fun DieuKhien(modifier: Modifier, yt: YouTube, chiTieng: Boolean, doiChi
     val t = yt.trang
     val laVideo = t.dangXem && (t.dangPhat || !NhacState.dangPhat)
     val ten: String; val phu: String; val giay: Float; val dai: Float; val phat: Boolean
-    if (laVideo) { ten = t.ten; phu = t.kenh.ifBlank { "YouTube" }; giay = t.giay; dai = t.dai; phat = t.dangPhat }
+    if (laVideo) { ten = t.ten.ifBlank { "Đang tải video" }; phu = t.kenh.ifBlank { "YouTube" }; giay = t.giay; dai = t.dai; phat = t.dangPhat }
     else {
         nhip   // đọc để vẽ lại mỗi giây
         val co = NhacState.ten.isNotBlank()
@@ -530,35 +593,61 @@ private fun DieuKhien(modifier: Modifier, yt: YouTube, chiTieng: Boolean, doiChi
     }
     fun nhac(lenh: String) = ctx.sendBroadcast(Intent(ctx, MusicActionReceiver::class.java).setAction(lenh))
 
-    Column(modifier.kinh(p, 28.dp).padding(horizontal = 22.dp, vertical = 18.dp), verticalArrangement = Arrangement.SpaceBetween) {
-        Column {
-            Text(ten, color = p.chu, fontSize = 21.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(phu, color = p.chuMo, fontSize = 16.sp, lineHeight = 23.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+
+    @Composable fun TenBai(m: Modifier, coPhu: Boolean) = Column(m) {
+        Text(ten, color = p.chu, fontSize = if (kieu == KieuNut.CAO) 21.sp else 19.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (coPhu) Text(phu, color = p.chuMo, fontSize = 16.sp, lineHeight = 23.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    @Composable fun ThanhTua(m: Modifier) = Row(m, verticalAlignment = Alignment.CenterVertically) {
+        val ti = if (dai > 0) (giay / dai).coerceIn(0f, 1f) else 0f
+        Text(if (dai > 0) phutGiay(giay) else "--:--", color = p.chuMo, fontSize = 14.sp)
+        Box(
+            Modifier.weight(1f).height(44.dp).padding(horizontal = 12.dp).semantics { contentDescription = "Chạm để tua" }
+                .pointerInput(laVideo) {
+                    detectTapGestures { d ->
+                        val x = (d.x / size.width).coerceIn(0f, 1f)
+                        if (laVideo) yt.tua(x) else if (NhacState.dai > 0) NhacState.tua(ctx, (NhacState.dai * x).toLong())
+                    }
+                },
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(p.mo))
+            if (ti > 0f) Box(Modifier.fillMaxWidth(ti).height(6.dp).clip(CircleShape).background(p.xanh))
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val ti = if (dai > 0) (giay / dai).coerceIn(0f, 1f) else 0f
-            Text(if (dai > 0) phutGiay(giay) else "--:--", color = p.chuMo, fontSize = 14.sp)
-            Box(
-                Modifier.weight(1f).height(44.dp).padding(horizontal = 12.dp).semantics { contentDescription = "Chạm để tua" }
-                    .pointerInput(laVideo) {
-                        detectTapGestures { d ->
-                            val x = (d.x / size.width).coerceIn(0f, 1f)
-                            if (laVideo) yt.tua(x) else if (NhacState.dai > 0) NhacState.tua(ctx, (NhacState.dai * x).toLong())
-                        }
-                    },
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(p.mo))
-                if (ti > 0f) Box(Modifier.fillMaxWidth(ti).height(6.dp).clip(CircleShape).background(p.xanh))
+        Text(if (dai > 0) phutGiay(dai) else "--:--", color = p.chuMo, fontSize = 14.sp)
+    }
+    @Composable fun NutTaiNghe() = Nut(HinhVe.taiNghe, if (chiTieng) "Hiện lại hình" else "Chỉ nghe tiếng", 60.dp, 20.dp, if (chiTieng) p.xanh else p.mo, if (chiTieng) p.trenXanh else null, onClick = doiChiTieng)
+    @Composable fun NutTruoc() = Nut(HinhVe.truoc, "Bài trước", 60.dp, 20.dp) { if (laVideo) yt.truoc() else nhac(MusicActionReceiver.TRUOC) }
+    @Composable fun NutPhat(co: Dp) = Nut(if (phat) HinhVe.dung else HinhVe.phat, if (phat) "Tạm dừng" else "Phát", co, co / 2, p.chu, p.dao, 28.dp) { if (laVideo) yt.phatDung() else nhac(MusicActionReceiver.PHAT) }
+    @Composable fun NutSau() = Nut(HinhVe.sau, "Bài tiếp", 60.dp, 20.dp) { if (laVideo) yt.sau() else nhac(MusicActionReceiver.SAU) }
+    @Composable fun NutTim() = Nut(HinhVe.danhSach, "Tìm video", 60.dp, 20.dp, p.mo, onClick = timVideo)
+    @Composable fun NutRong() = Nut(if (kieu == KieuNut.NGANG) HinhVe.videoVua else HinhVe.videoRong, if (kieu == KieuNut.NGANG) "Thu video, nới bản đồ" else "Nới rộng video, thu bản đồ", onClick = doiRong)
+    @Composable fun NutTo() = Nut(if (kieu == KieuNut.DAI) HinhVe.thuNho else HinhVe.phongTo, if (kieu == KieuNut.DAI) "Thu nhỏ video" else "Phóng to video", onClick = phongTo)
+
+    when (kieu) {
+        KieuNut.CAO -> Column(modifier.kinh(p, 28.dp).padding(horizontal = 22.dp, vertical = 16.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TenBai(Modifier.weight(1f), true)
+                NutRong(); if (yt.web != null) NutTo()
             }
-            Text(if (dai > 0) phutGiay(dai) else "--:--", color = p.chuMo, fontSize = 14.sp)
+            ThanhTua(Modifier.fillMaxWidth())
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                NutTaiNghe(); NutTruoc(); NutPhat(72.dp); NutSau(); NutTim()
+            }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Nut(HinhVe.taiNghe, if (chiTieng) "Hiện lại hình" else "Chỉ nghe tiếng", 60.dp, 20.dp, if (chiTieng) p.xanh else p.mo, if (chiTieng) p.trenXanh else null, onClick = doiChiTieng)
-            Nut(HinhVe.truoc, "Bài trước", 60.dp, 20.dp) { if (laVideo) yt.truoc() else nhac(MusicActionReceiver.TRUOC) }
-            Nut(if (phat) HinhVe.dung else HinhVe.phat, if (phat) "Tạm dừng" else "Phát", 76.dp, 38.dp, p.chu, p.dao, 30.dp) { if (laVideo) yt.phatDung() else nhac(MusicActionReceiver.PHAT) }
-            Nut(HinhVe.sau, "Bài tiếp", 60.dp, 20.dp) { if (laVideo) yt.sau() else nhac(MusicActionReceiver.SAU) }
-            Nut(HinhVe.danhSach, "Tìm video", 60.dp, 20.dp, p.mo, onClick = timVideo)
+        KieuNut.NGANG -> Column(modifier.kinh(p, 28.dp).padding(horizontal = 22.dp, vertical = 12.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            TenBai(Modifier.fillMaxWidth(), false)
+            ThanhTua(Modifier.fillMaxWidth())
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                NutTaiNghe(); NutTim(); NutTruoc(); NutPhat(64.dp); NutSau(); NutRong()
+                if (yt.web != null) NutTo() else Spacer(Modifier.size(56.dp))
+            }
+        }
+        KieuNut.DAI -> Row(modifier.kinh(p, 28.dp).padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            NutTruoc(); NutPhat(60.dp); NutSau()
+            TenBai(Modifier.weight(1f).padding(start = 8.dp), false)
+            ThanhTua(Modifier.weight(1f))
+            NutTo()
         }
     }
 }

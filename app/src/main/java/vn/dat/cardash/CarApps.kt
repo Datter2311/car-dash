@@ -90,7 +90,11 @@ object CarApps {
     fun danDuong(ctx: Context, den: Pair<Double, Double>? = null): Boolean {
         val goi = goiBanDo(ctx) ?: return false
         if (den == null) {
-            if (Prefs.danDuongChiaDoi(ctx)) return chiaDoi(ctx, goi, goiYouTube(ctx)) || mo(ctx, goi)
+            if (Prefs.danDuongChiaDoi(ctx)) {
+                val yt = goiYouTube(ctx)
+                val duoc = if (Prefs.banDoPhai(ctx)) chiaDoi(ctx, yt, goi) else chiaDoi(ctx, goi, yt)
+                return duoc || mo(ctx, goi)
+            }
             return mo(ctx, goi)
         }
         val (lat, lon) = den
