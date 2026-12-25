@@ -10,13 +10,15 @@ adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/n
 adb install -r -g app/build/outputs/apk/debug/app-debug.apk
 adb shell wm density 160
 # Bật tùy chọn nhưng CHƯA khởi động lại: cửa sổ chưa chạy, launcher phải tự trả về màn cũ
-anh; adb shell am force-stop $G; adb shell am start -W -n $G/.LauncherActivity; sleep 15; chup b0-chua-khoi-dong-lai
+anh; adb shell am force-stop $G; adb shell am start -W -n $G/.LauncherActivity; sleep 25; chup b0-chua-khoi-dong-lai; adb shell input keyevent HOME; sleep 8; chup b1-bam-home
+adb shell grep app_that /data/data/$G/shared_prefs/autodrive.xml | tee -a anh/khoi-dong0.txt
 anh
 adb reboot; adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done; sleep 15; adb root; sleep 3
 adb shell settings put secure location_mode 3
 anh
 adb emu geo fix 106.7050 10.7286; adb logcat -c
 adb shell am force-stop $G; adb shell am start -W -n $G/.LauncherActivity | tee anh/khoi-dong.txt
+cat anh/khoi-dong0.txt >> anh/khoi-dong.txt
 sleep 30; chup a1-lan-dau
 adb shell dumpsys activity activities | grep -E "Stack #|mBounds|mode=|mResumed|Hist #" | cut -c1-200 | head -40 >> anh/khoi-dong.txt
 adb shell am start -a android.settings.SETTINGS; sleep 5; chup a2-mo-app-khac

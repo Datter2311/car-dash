@@ -41,6 +41,7 @@ fun KhungAppThat(c: Float, rong: Boolean, banDoPhai: Boolean, dangMo: Boolean, l
     val bdX = if (banDoPhai) 96f + ytRong + 12f else 96f
     val ytX = if (banDoPhai) 96f else 96f + bdRong + 12f
     var moLai by remember { mutableStateOf(0) }
+    var boCuc by remember { mutableStateOf("") }
 
     fun khung(x: Float, r: Float): Rect {
         val g = IntArray(2); view.getLocationOnScreen(g)
@@ -49,10 +50,13 @@ fun KhungAppThat(c: Float, rong: Boolean, banDoPhai: Boolean, dangMo: Boolean, l
     // Đợi một nhịp: nếu anh vừa chạm để mở app khác thì launcher đã tạm dừng và lần mở lại này bị hủy
     LaunchedEffect(dangMo, lan, bamHome, bdRong, banDoPhai, moLai, c) {
         if (!dangMo) return@LaunchedEffect
+        val moi = "$bdRong-$banDoPhai"
+        val datLai = boCuc.isNotEmpty() && boCuc != moi
         delay(500)
-        if (bd != null) CuaSo.mo(ctx, bd, khung(bdX, bdRong))
+        boCuc = moi
+        if (bd != null) CuaSo.mo(ctx, bd, khung(bdX, bdRong), datLai)
         delay(350)
-        if (yt != null) CuaSo.mo(ctx, yt, khung(ytX, ytRong))
+        if (yt != null) CuaSo.mo(ctx, yt, khung(ytX, ytRong), datLai)
     }
     O(bdX, bdRong, c, bd, "Chưa cài app bản đồ") { moLai++ }
     O(ytX, ytRong, c, yt, "Chưa cài app YouTube") { moLai++ }

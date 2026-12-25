@@ -15,16 +15,18 @@ object CuaSo {
     @Volatile var lucMo = 0L
 
     /** Launcher vừa mở cửa sổ mà đã bị che kín: máy mở toàn màn hình, tức là chế độ cửa sổ chưa chạy. */
-    fun hong(): Boolean = lucMo > 0 && android.os.SystemClock.elapsedRealtime() - lucMo < 4000
+    fun hong(): Boolean = lucMo > 0 && android.os.SystemClock.elapsedRealtime() - lucMo < 15_000
 
     /** Máy đã bật "cửa sổ dạng tự do" trong Tùy chọn nhà phát triển (và đã khởi động lại) chưa. */
     fun duoc(ctx: Context): Boolean =
         ctx.packageManager.hasSystemFeature(PackageManager.FEATURE_FREEFORM_WINDOW_MANAGEMENT) ||
             Settings.Global.getInt(ctx.contentResolver, "enable_freeform_support", 0) == 1
 
-    fun mo(ctx: Context, goi: String, khung: Rect): Boolean {
+    /** [datLai] = cửa sổ đang mở phải nhận chỗ mới: Android chỉ đổi chỗ khi app được mở lại từ đầu. */
+    fun mo(ctx: Context, goi: String, khung: Rect, datLai: Boolean): Boolean {
         val i = CarApps.intentMo(ctx, goi) ?: return false
         i.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+        if (datLai) i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
         val o = ActivityOptions.makeBasic()
         try { ActivityOptions::class.java.getMethod("setLaunchWindowingMode", Int::class.javaPrimitiveType).invoke(o, TU_DO) }
         catch (e: Exception) { android.util.Log.w("AutoDrive", "Không đặt được chế độ cửa sổ", e) }
