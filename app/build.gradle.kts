@@ -15,6 +15,8 @@ android {
         targetSdk = 29            // màn hình xe chạy Android 10
         versionCode = soBan
         versionName = "3.0.$soBan"
+        // Chỉ bản chạy máy ảo mới được mở trang http://localhost để thử video; bản cài trên xe thì không.
+        manifestPlaceholders["chuaMaHoa"] = project.hasProperty("mayAo").toString()
         // Chỉ đóng gói thư viện bản đồ cho chip ARM của màn hình xe; -PmayAo thêm x86_64 để chạy máy ảo kiểm tra.
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
