@@ -38,6 +38,10 @@ object Prefs {
     fun banDoPhai(c: Context): Boolean = sp(c).getBoolean("ban_do_phai", false)
     fun datBanDoPhai(c: Context, v: Boolean) = sp(c).edit().putBoolean("ban_do_phai", v).apply()
 
+    // Màn chính dùng hai app thật (Google Maps / Vietmap + app YouTube) trong cửa sổ
+    fun appThat(c: Context): Boolean = sp(c).getBoolean("app_that", false)
+    fun datAppThat(c: Context, v: Boolean) = sp(c).edit().putBoolean("app_that", v).apply()
+
     // App dẫn đường đã chọn; null = tự tìm (Vietmap trước, rồi Google Maps)
     fun appDanDuong(c: Context): String? = sp(c).getString("app_dan_duong", null)
     fun datAppDanDuong(c: Context, goi: String) = sp(c).edit().putString("app_dan_duong", goi).apply()

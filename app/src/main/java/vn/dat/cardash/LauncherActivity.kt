@@ -134,6 +134,7 @@ private fun ManHinhChinh(bamHome: Int) {
     var chonO by remember { mutableIntStateOf(-1) }
     var luuNoi by remember { mutableStateOf<Triple<String, Double, Double>?>(null) }
     var diemGiu by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    var appThat by remember { mutableStateOf(Prefs.appThat(ctx) && CuaSo.duoc(ctx)) }
     var timDuong by remember { mutableStateOf(false) }
     val yt = remember { YouTube(ctx) }
     var videoRong by remember { mutableStateOf(Prefs.videoRong(ctx)) }
@@ -145,7 +146,7 @@ private fun ManHinhChinh(bamHome: Int) {
     DisposableEffect(chu) {
         val obs = LifecycleEventObserver { _, e ->
             when (e) {
-                Lifecycle.Event.ON_RESUME -> { toi = Prefs.toi(ctx); nha3D = Prefs.nha3D(ctx); lan++; dangMo = true }
+                Lifecycle.Event.ON_RESUME -> { toi = Prefs.toi(ctx); appThat = Prefs.appThat(ctx) && CuaSo.duoc(ctx); nha3D = Prefs.nha3D(ctx); lan++; dangMo = true }
                 Lifecycle.Event.ON_PAUSE -> dangMo = false
                 Lifecycle.Event.ON_DESTROY -> yt.dongHan()
                 else -> {}
@@ -201,6 +202,7 @@ private fun ManHinhChinh(bamHome: Int) {
             val caoDp = constraints.maxHeight / tyLe
             CompositionLocalProvider(LocalDensity provides Density(tyLe, 1f)) {
                 val c = caoDp - 24f
+                if (appThat) KhungAppThat(c, videoRong, banDoPhai, dangMo, lan) else {
                 // Hai khung chia nhau 1172 dp sau cột app: vừa (680 | 480) hoặc video rộng (380 | 780, video đúng 16:9)
                 val khungBd = if (videoRong) 380f else 680f
                 val khungVd = 1160f - khungBd
@@ -291,7 +293,13 @@ private fun ManHinhChinh(bamHome: Int) {
                     GocBo(p.nen)
                 }
 
-                CotApp(Modifier.offset(12.dp, 12.dp).size(72.dp, c.dp), lan) { chonO = it }
+                }
+
+                CotApp(
+                    Modifier.offset(12.dp, 12.dp).size(72.dp, c.dp), lan,
+                    doiCho = if (appThat) ({ banDoPhai = !banDoPhai; Prefs.datBanDoPhai(ctx, banDoPhai) }) else null,
+                    doiRong = if (appThat) ({ videoRong = !videoRong; Prefs.datVideoRong(ctx, videoRong) }) else null,
+                ) { chonO = it }
 
                 // ---- Nhập điểm đến: chỉ lúc gõ mới to, chọn xong về đúng ô bản đồ ----
                 if (timDuong) BangTimDuong(
@@ -453,7 +461,7 @@ private fun NutNoi(hinh: ImageVector, nhan: String, bam: () -> Unit, giu: () -> 
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CotApp(modifier: Modifier, lan: Int, doiO: (Int) -> Unit) {
+private fun CotApp(modifier: Modifier, lan: Int, doiCho: (() -> Unit)?, doiRong: (() -> Unit)?, doiO: (Int) -> Unit) {
     val ctx = LocalContext.current
     val p = LocalPalette.current
     val o by produceState(List<Triple<String, String, ImageBitmap?>?>(4) { null }, lan) {
@@ -481,7 +489,9 @@ private fun CotApp(modifier: Modifier, lan: Int, doiO: (Int) -> Unit) {
             }
         }
         Spacer(Modifier.weight(1f))
-        Nut(HinhVe.tiaSet, "Dọn RAM") {
+        if (doiRong != null) Nut(HinhVe.videoRong, "Đổi độ rộng hai app", onClick = doiRong)
+        if (doiCho != null) Nut(HinhVe.doiCho, "Đổi chỗ hai app", onClick = doiCho)
+        else Nut(HinhVe.tiaSet, "Dọn RAM") {
             Toast.makeText(ctx, "Đang dọn", Toast.LENGTH_SHORT).show()
             val app = ctx.applicationContext
             Thread {
