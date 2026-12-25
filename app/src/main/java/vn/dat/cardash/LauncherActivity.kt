@@ -28,11 +28,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -45,6 +43,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -62,9 +61,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -306,12 +303,12 @@ private fun ManHinhChinh(bamHome: Int) {
                     }
                     // Khung nhỏ: trang vẫn được dàn ở cỡ khung rộng rồi thu hình lại. Trên xe, trình phát YouTube tự dừng khi khung quá nhỏ.
                     val thu = !videoRong && (che == Che.THUONG || che == Che.BAN_DO_TO)
-                    if (web != null) AndroidView(
-                        { web },
-                        if (thu) Modifier.wrapContentSize(Alignment.TopStart, unbounded = true).requiredSize(780.dp, (780f * 9f / 16f).dp)
-                            .graphicsLayer { val k = khungVd / 780f; scaleX = k; scaleY = k; transformOrigin = TransformOrigin(0f, 0f) }
-                        else Modifier.fillMaxSize().padding(top = if (che == Che.TIM_VIDEO) 64.dp else 0.dp),
-                    )
+                    if (web != null) key(web) {
+                        AndroidView(
+                            { KhungThu(it, web) }, Modifier.fillMaxSize().padding(top = if (che == Che.TIM_VIDEO) 64.dp else 0.dp),
+                            update = { it.rongThat = if (thu) (780 * tyLe).toInt() else 0 },
+                        )
+                    }
                     else Box(Modifier.fillMaxSize().background(p.the)) { ChuaCoVideo(yt, appYt, timVideo) }
                     if (web != null && chiTieng && che != Che.TIM_VIDEO) {
                         Box(Modifier.fillMaxSize().background(p.the).clickable { chiTieng = false }, contentAlignment = Alignment.Center) {
