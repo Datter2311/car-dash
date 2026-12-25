@@ -58,7 +58,7 @@ object Prefs {
     // Video YouTube xem gần nhất: địa chỉ + tên
     fun videoCu(c: Context): Pair<String, String>? {
         val u = sp(c).getString("video_url", null) ?: return null
-        return u to (sp(c).getString("video_ten", "") ?: "")
+        return u to (sp(c).getString("video_ten", "") ?: "").takeIf { it != "YouTube" }.orEmpty()
     }
     fun datVideoCu(c: Context, url: String, ten: String) = sp(c).edit().putString("video_url", url).putString("video_ten", ten).apply()
 }

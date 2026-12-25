@@ -69,7 +69,8 @@ class YouTube(private val ctx: Context) {
         w.evaluateJavascript("($JS_DOC)($gon)") { kq ->
             val j = try { JSONObject(JSONTokener(kq).nextValue() as String) } catch (_: Exception) { return@evaluateJavascript }
             val t = Trang(
-                j.optBoolean("xem"), j.optString("ten"), j.optString("kenh"),
+                // Lúc trang đang tải, tiêu đề chỉ là "YouTube": chưa phải tên video
+                j.optBoolean("xem"), j.optString("ten").takeIf { it != "YouTube" } ?: "", j.optString("kenh"),
                 j.optDouble("giay", 0.0).toFloat(), j.optDouble("dai", 0.0).toFloat(), j.optBoolean("phat"),
             )
             trang = t

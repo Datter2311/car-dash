@@ -512,7 +512,7 @@ private fun ChuaCoVideo(yt: YouTube, timVideo: () -> Unit) {
                 NutChu(HinhVe.timKiem, "Tìm video", p.xanh, p.trenXanh, timVideo)
                 if (cu != null) NutChu(HinhVe.phat, "Xem tiếp", if (anh != null) Color(0x40FFFFFF) else p.mo, mau) { yt.mo(cu.first) }
             }
-            if (cu != null) Text(cu.second, color = mau, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 16.dp))
+            if (cu != null && cu.second.isNotBlank()) Text(cu.second, color = mau, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 16.dp))
         }
     }
 }
@@ -542,7 +542,7 @@ private fun DieuKhien(
     val t = yt.trang
     val laVideo = t.dangXem && (t.dangPhat || !NhacState.dangPhat)
     val ten: String; val phu: String; val giay: Float; val dai: Float; val phat: Boolean
-    if (laVideo) { ten = t.ten; phu = t.kenh.ifBlank { "YouTube" }; giay = t.giay; dai = t.dai; phat = t.dangPhat }
+    if (laVideo) { ten = t.ten.ifBlank { "Đang tải video" }; phu = t.kenh.ifBlank { "YouTube" }; giay = t.giay; dai = t.dai; phat = t.dangPhat }
     else {
         nhip   // đọc để vẽ lại mỗi giây
         val co = NhacState.ten.isNotBlank()
