@@ -38,6 +38,7 @@ object HinhVe {
     val videoRong = net("video_rong", "M3 5h18v14H3zM9 5v14M13 12h5M16 10l2 2l-2 2")
     val videoVua = net("video_vua", "M3 5h18v14H3zM14 5v14M11 12H6M8 10l-2 2l2 2")
     val doiCho = net("doi_cho", "M8 4L4 8l4 4M4 8h16M16 12l4 4l-4 4M20 16H4")
+    val taiKhoan = net("tai_khoan", "M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 20.500a8 7 0 0 1 16 0")
     val timKiem = net("tim_kiem", "M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M16 16l4.500 4.500")
     val dong = net("dong", "M6 6l12 12M18 6L6 18")
     val quayLai = net("quay_lai", "M15 5l-7 7l7 7")

@@ -276,7 +276,7 @@ private fun ManHinhChinh(bamHome: Int) {
                         Nut(HinhVe.dong, "Đóng danh sách") { che = Che.THUONG }
                     }
                     if (web != null) AndroidView({ web }, Modifier.fillMaxSize().padding(top = if (che == Che.TIM_VIDEO) 64.dp else 0.dp))
-                    else Box(Modifier.fillMaxSize().background(p.the)) { ChuaCoVideo(yt, timVideo) }
+                    else Box(Modifier.fillMaxSize().background(p.the)) { ChuaCoVideo(yt, appYt, timVideo) }
                     if (web != null && chiTieng && che != Che.TIM_VIDEO) {
                         Box(Modifier.fillMaxSize().background(p.the).clickable { chiTieng = false }, contentAlignment = Alignment.Center) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -492,7 +492,7 @@ private fun ngayDuong(d: Date): String {
 
 /** Khung phải khi chưa mở YouTube: ảnh bài đang nghe (Spotify…) hoặc mời chọn video. */
 @Composable
-private fun ChuaCoVideo(yt: YouTube, timVideo: () -> Unit) {
+private fun ChuaCoVideo(yt: YouTube, appYt: String?, timVideo: () -> Unit) {
     val ctx = LocalContext.current
     val p = LocalPalette.current
     val cu = remember { Prefs.videoCu(ctx) }
@@ -513,6 +513,10 @@ private fun ChuaCoVideo(yt: YouTube, timVideo: () -> Unit) {
                 if (cu != null) NutChu(HinhVe.phat, "Xem tiếp", if (anh != null) Color(0x40FFFFFF) else p.mo, mau) { yt.mo(cu.first) }
             }
             if (cu != null && cu.second.isNotBlank()) Text(cu.second, color = mau, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 16.dp))
+            // App YouTube thật: đăng nhập, đổi tài khoản, xem danh sách riêng đều ở đó
+            if (appYt != null) Box(Modifier.padding(top = 16.dp)) {
+                NutChu(HinhVe.taiKhoan, "App YouTube, có tài khoản", if (anh != null) Color(0x40FFFFFF) else p.mo, mau) { CarApps.mo(ctx, appYt) }
+            }
         }
     }
 }
